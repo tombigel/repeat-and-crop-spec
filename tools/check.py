@@ -65,8 +65,11 @@ for fx in fixtures:
         info = load(fx / "artwork.json") or []
         ids = {a["id"] for a in project.get("artwork", [])}
         have = {a.get("id") for a in info}
-        if ids - have:
-            problems.append(f"fixtures/{name}: artwork.json lacks {sorted(ids - have)}")
+        # An artwork may be missing only when the case expects load_failed for it.
+        expected = load(fx / "expected-layout.json") or {}
+        failed = {w.get("artwork") for w in expected.get("warnings", []) if w.get("code") == "load_failed"}
+        if ids - have - failed:
+            problems.append(f"fixtures/{name}: artwork.json lacks {sorted(ids - have - failed)}")
 
 mode = "full schema validation" if jsonschema else "required-keys check (install jsonschema for full validation)"
 if problems:

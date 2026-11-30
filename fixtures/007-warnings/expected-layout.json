@@ -1,0 +1,35 @@
+{
+  "sheets": [
+    {
+      "items": [
+        {
+          "artwork": "a1",
+          "x": 62.5,
+          "y": 121,
+          "w": 85,
+          "h": 55,
+          "bleed": 0,
+          "rotation": 0
+        }
+      ]
+    }
+  ],
+  "warnings": [
+    {
+      "code": "low_dpi",
+      "artwork": "a1"
+    },
+    {
+      "code": "larger_than_printable",
+      "artwork": "a2"
+    },
+    {
+      "code": "bleed_exceeds_size",
+      "artwork": "a3"
+    },
+    {
+      "code": "load_failed",
+      "artwork": "a4"
+    }
+  ]
+}

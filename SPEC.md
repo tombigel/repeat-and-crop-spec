@@ -95,7 +95,7 @@ Field rules:
 - `artwork[].source`: `{ "path", "page"? }` relative to the project file, or `{ "data": base64, "type": MIME }` for a self-contained file. `page` is 1-based and only for PDF.
 - `artwork[].fit`: `cover` (fills the artwork box, crops the image edges) or `contain` (whole image visible, centred, white elsewhere).
 - `artwork[].override`: `null` to use the grid, or an object with all grid fields plus `qty` to size this artwork alone. For `fixed`, `qty` is the number of copies (0 = fill the rest of the sheet); for `fitN`/`fitNMax`, `perSheet` applies and `qty` is ignored.
-- `manual`: `null` for auto layout, or `{ "sheets": n, "items": [ { "artwork", "sheet", "x", "y", "rotation" } ] }` with x, y = trim top-left in mm and rotation 0 or 90. When `manual` is set, `layout` returns these items unchanged (after validation) instead of running §7.
+- `manual`: `null` for auto layout, or `{ "sheets": n, "items": [ { "artwork", "sheet", "x", "y", "rotation" } ] }` with x, y = trim top-left on the sheet in mm and rotation 0 or 90. When `manual` is set, `layout` runs §6 and the §7.1 size check (with their warnings), then returns the items in the given order with the resolved trim size and bleed, instead of running §7.2–§7.4: no centring, no margin offset. Items of a skipped artwork are left out. The layout has exactly `sheets` sheets.
 
 ## 5. Operations
 
@@ -117,7 +117,9 @@ Warning codes (in `Layout.warnings`, each `{ code, artwork? }`):
 | `bleed_exceeds_size` | an artwork's trim would be 0 or negative |
 | `larger_than_printable` | an artwork box does not fit the printable area in either allowed orientation |
 | `low_dpi` | effective dpi < 200 |
-| `load_failed` | a source could not be read or decoded |
+| `load_failed` | a source could not be read or decoded, or no `ArtworkInfo` was given for it |
+
+Each artwork gets at most one of `load_failed`, `bleed_exceeds_size` and `larger_than_printable`, checked in that order; an artwork with one of them is skipped (it is laid out nowhere). `low_dpi` is given only to artwork that is not skipped.
 
 ## 6. Resolving sizes (normative)
 
@@ -129,6 +131,8 @@ For each artwork, take its settings `g` = `override` if set, else `grid`. Let `b
 - `fitN` / `fitNMax`: let `N = max(1, g.perSheet)`. For each orientation allowed (`(g.w, g.h)`, plus `(g.h, g.w)` when `g.rotate`), and each column count `c = 1…N` with rows `r = ⌈N / c⌉`:
   `s_c = min( (AW − (c−1)·gx − c·ex) / (c·w0), (AH − (r−1)·gy − r·ex) / (r·h0) )`.
   `s` = the largest `s_c`, floored at 0. For `fitNMax`, `s = min(s, 1)`. Then `s = s × 0.999999` (guards against rounding pushing the last item out).
+
+An artwork with no `ArtworkInfo` is skipped with `load_failed` before any of this.
 
 **Boxes** (unrotated):
 
@@ -155,6 +159,7 @@ Artworks are placed in this order: shared-grid artworks in list order, then artw
 place(a, mayAddSheet):
   (w, h) = oriented artwork box of a
   cap    = a uses fitN/fitNMax ? perSheet : ∞
+  if total items = 5000:         return false
   if itemsOnSheet[s] ≥ cap:      if !mayAddSheet return false; newSheet()
   if x > 0 and x + w > AW:       y += rowHeight + gy; x = 0; rowHeight = 0
   if y + h > AH:                 if !mayAddSheet return false; newSheet()
@@ -164,6 +169,8 @@ place(a, mayAddSheet):
 
 newSheet(): s += 1; x = y = rowHeight = 0
 ```
+
+When `place` returns false it leaves `s`, `x`, `y`, `rowHeight` and `itemsOnSheet` exactly as they were before the call (a row break taken on the way to a false result is undone).
 
 An artwork with an override in a fit mode starts on a new sheet when the current sheet already has items.
 
@@ -178,8 +185,8 @@ An artwork with an override in a fit mode starts on a new sheet when the current
 | `exact` | `exact` | `max(0, n)` |
 
 1. **First pass:** for each artwork in placement order, call `place(a, true)` k times: k from the table for shared artworks; for overrides, `perSheet` in fit modes, else `qty` (0 counts as 1).
-2. **Fill pass:** `fillers` = shared artworks when the effective mode is `fill`, plus overrides with `fixed` sizing and `qty = 0`. Cycle through `fillers` in order (a, b, c, a, b…) calling `place(f, false)` until it returns false.
-3. Stop at 5,000 items in total.
+2. **Fill pass:** `fillers` = shared artworks when the effective mode is `fill`, plus overrides with `fixed` sizing and `qty = 0`, in placement order, leaving out skipped artworks. Cycle through `fillers` (a, b, c, a, b…) calling `place(f, false)`. When it returns false, remove `f` from `fillers` and go on with the artwork after it. Stop when `fillers` is empty.
+3. A layout never holds more than 5,000 items in total.
 
 ### 7.4 Centering
 
@@ -196,16 +203,16 @@ Marks are straight segments on trim lines. All items of one sheet are considered
 **Outer marks** (`marks.outer.enabled`), with `o = offset`, `l = length`:
 
 - `style = item`: for each item with trim `(L, T, Rt, B)` and bleed `b`, let `d = b + o`. For each corner, in the order (L,T), (L,B), (Rt,T), (Rt,B), add a horizontal segment from `(cx ± d, cy)` to `(cx ± (d + l), cy)` and a vertical segment from `(cx, cy ± d)` to `(cx, cy ± (d + l))`, pointing away from the item. Each segment is clipped against every other item's artwork box.
-- `style = edge`: let `(gl, gt, gr, gb)` be the bounding box of all artwork boxes. For each distinct trim x (left and right edges): a segment from `(x, gt − o)` to `(x, gt − o − l)` and from `(x, gb + o)` to `(x, gb + o + l)`. For each distinct trim y: from `(gl − o, y)` to `(gl − o − l, y)` and from `(gr + o, y)` to `(gr + o + l, y)`. Each is clipped against all artwork boxes.
+- `style = edge`: let `(gl, gt, gr, gb)` be the bounding box of all artwork boxes. For each distinct trim x (left and right edges, in item order, distinct after rounding to 0.001 mm): a segment from `(x, gt − o)` to `(x, gt − o − l)` and from `(x, gb + o)` to `(x, gb + o + l)`. For each distinct trim y: from `(gl − o, y)` to `(gl − o − l, y)` and from `(gr + o, y)` to `(gr + o + l, y)`. These segments lie outside the bounding box, so they skip clipping step 1.
 
-**Inner marks** (`marks.inner.enabled`), with `a = size / 2`: at each trim corner of each item, four arms of length `a` (right, left, down, up), not clipped against artwork.
+**Inner marks** (`marks.inner.enabled`), with `a = size / 2`: at each trim corner of each item, in the order (L,T), (L,B), (Rt,T), (Rt,B), four arms of length `a` starting at the corner: right, left, down, up. They skip clipping step 1.
 
-**Clipping** (segment from start P toward end Q, length L):
+**Clipping**: every segment, outer and inner, from start P toward end Q, goes through these steps in order. "Inside" includes the edge.
 
-1. For each box, expanded by 0.4 mm on every side, find where the segment enters it. If the start point is inside a box, drop the segment. Otherwise shorten the segment to end where it first enters any box.
-2. If the start point lies outside the sheet, drop the segment. Shorten it to end at the sheet edge.
+1. For each box it is clipped against, expanded by 0.4 mm on every side: if P is inside the box, drop the segment; otherwise, if the segment enters the box, shorten it to end where it first enters. Over several boxes the shortest result wins.
+2. If P is outside the sheet `[0, W] × [0, H]`, drop the segment. Otherwise shorten it to end at the sheet edge.
 3. Drop segments shorter than 0.8 mm.
-4. Drop exact duplicates (same four coordinates after rounding to 0.01 mm).
+4. Drop exact duplicates (same four coordinates in the same order after rounding to 0.01 mm), keeping the first. Segments are output in the order they were generated: outer marks, then inner marks.
 
 **Style:** stroke weight `marks.weight` pt, colour `marks.color` (RGB hex). With `marks.outline`, every segment is first drawn in white at 3× the weight, then in the colour.
 
@@ -270,7 +277,7 @@ The [`fixtures/`](fixtures/) folder holds one folder per case:
 | File | Content |
 | --- | --- |
 | `project.json` | the input project |
-| `artwork.json` | `ArtworkInfo[]` for every artwork in the project |
+| `artwork.json` | `ArtworkInfo[]` for every artwork in the project, except one the case expects to get `load_failed` |
 | `expected-layout.json` | the expected `Layout` |
 | `expected-marks.json` | optional: expected segments per sheet |
 | `README.md` | one paragraph: what the case covers and how the numbers were derived |

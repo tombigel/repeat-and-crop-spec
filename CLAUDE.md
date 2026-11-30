@@ -12,12 +12,13 @@ This repo is the **source of truth** for Repeat & Crop (Mac app + CLI in `tombig
 
 ## Status (30 Nov 2026)
 
-- API v1.0.0-draft: SPEC.md, 4 schemas, built-in presets, 4 fixtures (001 fill+rotation, 002 exact copies, 003 bleed inside edge-to-edge, 004 outer item marks).
+- API v1.0.0-draft: SPEC.md, 4 schemas, built-in presets, 7 fixtures (001 fill+rotation, 002 exact copies, 003 bleed inside edge-to-edge, 004 outer item marks, 005 fill round robin with override, 006 edge + inner marks, 007 warnings).
+- Both implementations have a core (sizes, layout, marks) passing every fixture.
 - Tag `v1.0.0-draft.1` was created locally but never reached GitHub; push it if wanted.
 - The working Google-doc-style draft lives in Claude Docs ("Step & Repeat — Product Spec", renamed inside to Repeat & Crop); SPEC.md here supersedes it.
 
 ## Next
 
-1. More fixtures: fitN / fitNMax, bleed `around`, several artworks with `fill` (round robin), overrides, `edge` marks with clipping, inner marks, warnings, `manual`, landscape.
+1. More fixtures: fitN / fitNMax, bleed `around`, fit-mode overrides, `item` marks clipped by neighbours and the sheet edge, `manual`, landscape.
 2. A fixture for `render` (PDF structure: page size, image placement matrices, mark segments).
 3. Decide UX-driven API changes (open questions in the product spec) before v1.0.0 final.
