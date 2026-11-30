@@ -218,10 +218,12 @@ Marks are straight segments on trim lines. All items of one sheet are considered
 
 ## 9. Rendering the PDF
 
-- One page per sheet; the MediaBox equals the sheet size exactly.
+- One page per sheet, in order; the MediaBox equals the sheet size exactly (W × H after orientation, converted to points: `pt = mm × 72 / 25.4`). The sheet's y axis points down, so a sheet point `(x, y)` in mm is `(x, H − y)` in PDF space, then scaled to points.
 - **No resampling:** JPEG data is embedded byte for byte (CMYK kept); PNG is embedded losslessly; PDF pages are placed as vector form XObjects; SVG is converted to vector paths where the platform allows, otherwise rasterised at ≥ 600 dpi.
-- Each item's image is placed over its artwork box (trim + bleed) according to `fit`, rotated per `rotation`, and clipped to the artwork box.
-- Marks are vector strokes drawn above all artwork.
+- **Natural size** of an artwork: its pixel size for raster artwork, upright after its EXIF orientation; for PDF artwork, the page's CropBox (MediaBox when it has none) after its `/Rotate`. Raster artwork is drawn upright as its EXIF orientation says; PDF artwork shows the CropBox region only.
+- **Placement** of each item, in item order: let `(bw, bh)` be the item's artwork box before rotation (the placed box with w and h swapped back when rotation = 90) and `(iw, ih)` the natural size. With `cover`, `k = max(bw / iw, bh / ih)`; with `contain`, `k = min(bw / iw, bh / ih)`, and the artwork box is filled white first. The artwork is drawn at `iw·k × ih·k`, centred in the `bw × bh` box. For rotation 90 that box is turned a quarter turn clockwise onto the placed artwork box (the artwork's top edge ends up on the right). Drawing is clipped to the placed artwork box.
+- **Marks** are vector strokes drawn above all artwork, with butt caps, in segment order. With `marks.outline`, all of the sheet's segments are drawn in white at 3× the weight first, then all of them in `marks.color`.
+- An artwork that was laid out but whose source can no longer be read leaves its artwork boxes empty, and the result carries `load_failed` for it.
 - The PDF MUST NOT contain JavaScript, launch actions, external references or embedded files.
 
 ## 10. CLI
