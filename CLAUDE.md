@@ -1,0 +1,23 @@
+# Repeat & Crop spec: notes for Claude Code
+
+This repo is the **source of truth** for Repeat & Crop (Mac app + CLI in `tombigel/RepeatAndCrop`, private web app in `tombigel/repeat-and-crop-web`). The two implementations share no code; both must pass the fixtures here.
+
+## Rules
+
+- Behaviour changes start here: change `SPEC.md`, `schemas/` and `fixtures/` together in one PR, then update both implementations' `spec` submodule.
+- Every new fixture gets a README showing how its numbers follow from the spec, so a human can check it by hand. Derive expected values by hand or with a throwaway script; never generate them from one of the implementations (that would make it the source of truth).
+- Run `python3 tools/check.py` (needs `pip install jsonschema` for full validation) before committing.
+- Lengths in mm, mark weight in pt, rounding 0.001 mm, test tolerance 0.01 mm.
+- Keep the spec precise: normative sections are step-by-step algorithms.
+
+## Status (30 Nov 2026)
+
+- API v1.0.0-draft: SPEC.md, 4 schemas, built-in presets, 4 fixtures (001 fill+rotation, 002 exact copies, 003 bleed inside edge-to-edge, 004 outer item marks).
+- Tag `v1.0.0-draft.1` was created locally but never reached GitHub; push it if wanted.
+- The working Google-doc-style draft lives in Claude Docs ("Step & Repeat — Product Spec", renamed inside to Repeat & Crop); SPEC.md here supersedes it.
+
+## Next
+
+1. More fixtures: fitN / fitNMax, bleed `around`, several artworks with `fill` (round robin), overrides, `edge` marks with clipping, inner marks, warnings, `manual`, landscape.
+2. A fixture for `render` (PDF structure: page size, image placement matrices, mark segments).
+3. Decide UX-driven API changes (open questions in the product spec) before v1.0.0 final.
