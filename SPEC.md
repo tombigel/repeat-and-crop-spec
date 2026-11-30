@@ -254,10 +254,31 @@ repeatcrop presets export [FILE]
 repeatcrop presets import FILE [--replace]
 ```
 
-- Lengths accept `mm` (default) or `in` (`3.5in`).
-- Options given with `--project` override the file's values.
-- Exit codes: 0 done, 1 warnings with `--strict`, 2 invalid input or failure.
-- Output goes only to the `-o` path or stdout; the CLI never writes anywhere else except the presets store for `presets` commands.
+**Values**
+
+- A length is a number with an optional unit: `mm` (default) or `in` (`3.5in`). A size is `WxH` with one optional unit for both (`85x55`, `3.5x2in`). `--sheet` and `--size` also take a preset name (§11), case-insensitive; the preset's name is stored as the `preset` label.
+- `--gap X[,Y]`: one value sets both gaps.
+- `--copies auto|fill|N`: a number N means `exact` with `n = N`.
+- `--marks`: a comma list of `outer` and `inner`, or `none`. It replaces the enabled flags; the other mark options only change values.
+- `--mark-color`: `#RGB` or `#RRGGBB`, stored as `#RRGGBB`.
+- `--fit` applies to every artwork.
+- `--size` sets `grid.sizing = fixed` and `grid.w × grid.h`. `--per-sheet N` sets `grid.perSheet = N` and `grid.sizing = fitN`; with `--max WxH`, `fitNMax` with `grid.w × grid.h` = the maximum. `--per-sheet` without `--max` takes `grid.w × grid.h` from the first artwork's natural size: its page size for vector artwork, its pixel size at 300 dpi for raster (`px × 25.4 / 300` mm). `--size` with `--per-sheet` is an error.
+- `--bleed` sets `grid.bleed`, and `grid.bleedModel = around` with `--bleed-around`, else `inside`.
+
+**Defaults:** without `--project`, the project starts from these values, then the options apply: A4 portrait, margin 10, gaps 4 × 4, centred; grid `fixed` 85 × 55, `perSheet` 8, bleed 0 `inside`, rotate on; copies `auto`; outer marks on, `item` style, offset 2, length 5; inner marks off, size 6; weight 0.25 pt, `#000000`, no outline; every artwork `cover` with no override; `manual` null. With `--project`, the file's values are the start.
+
+**Artwork:** `ART...` are image or PDF files, given in order, with ids `a1`, `a2`… and the file name as `name`. With `--project`, `ART...` is an error. PDF artwork uses page 1. Each file is inspected (§5) before layout; a file that cannot be read gets `load_failed`.
+
+**Output**
+
+- Without `--layout-json` or `--marks-json`, `-o FILE` is required and the PDF is written there.
+- `--layout-json` prints the `Layout` and `--marks-json` the marks (`{ "sheets": [ [ [x1, y1, x2, y2], … ], … ] }`, [`schemas/marks.schema.json`](schemas/marks.schema.json)) to stdout as JSON, instead of writing a PDF. Giving both, or either with `-o`, is an error.
+- `--save-project FILE` also writes the effective project. Artwork paths are written relative to FILE's folder; an artwork outside that folder is an error (§13), so save the project next to the artwork or in a folder above it.
+- Warnings go to stderr, one per line: `warning: CODE` or `warning: CODE (ARTWORK-ID)`. With `--strict`, any warning means nothing is written and the exit code is 1.
+- Exit codes: 0 done, 1 warnings with `--strict`, 2 invalid input or failure (with a message on stderr).
+- Output goes only to the `-o` path, the `--save-project` path or stdout; the CLI never writes anywhere else except the presets store for `presets` commands.
+
+**Presets commands:** `list` prints one preset per line, built-ins first, then user presets, leaving out hidden ones: `NAME<TAB>WxH` in mm, then `<TAB>bleed B` and `<TAB>around` when set. `add` replaces a user preset of the same name. `delete` removes a user preset; deleting a built-in is an error (hide it instead). `hide` and `show` take any preset name. `export` writes the presets file (user presets and hidden names; §11) to FILE or stdout. `import` merges a presets file (its presets replace user presets of the same name; hidden names are added) or, with `--replace`, replaces the store.
 
 ## 11. Presets module
 
