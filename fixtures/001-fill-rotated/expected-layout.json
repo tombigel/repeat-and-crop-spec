@@ -1,0 +1,90 @@
+{
+  "sheets": [
+    {
+      "items": [
+        {
+          "artwork": "a1",
+          "x": 18.5,
+          "y": 17,
+          "w": 55,
+          "h": 85,
+          "bleed": 0,
+          "rotation": 90
+        },
+        {
+          "artwork": "a1",
+          "x": 77.5,
+          "y": 17,
+          "w": 55,
+          "h": 85,
+          "bleed": 0,
+          "rotation": 90
+        },
+        {
+          "artwork": "a1",
+          "x": 136.5,
+          "y": 17,
+          "w": 55,
+          "h": 85,
+          "bleed": 0,
+          "rotation": 90
+        },
+        {
+          "artwork": "a1",
+          "x": 18.5,
+          "y": 106,
+          "w": 55,
+          "h": 85,
+          "bleed": 0,
+          "rotation": 90
+        },
+        {
+          "artwork": "a1",
+          "x": 77.5,
+          "y": 106,
+          "w": 55,
+          "h": 85,
+          "bleed": 0,
+          "rotation": 90
+        },
+        {
+          "artwork": "a1",
+          "x": 136.5,
+          "y": 106,
+          "w": 55,
+          "h": 85,
+          "bleed": 0,
+          "rotation": 90
+        },
+        {
+          "artwork": "a1",
+          "x": 18.5,
+          "y": 195,
+          "w": 55,
+          "h": 85,
+          "bleed": 0,
+          "rotation": 90
+        },
+        {
+          "artwork": "a1",
+          "x": 77.5,
+          "y": 195,
+          "w": 55,
+          "h": 85,
+          "bleed": 0,
+          "rotation": 90
+        },
+        {
+          "artwork": "a1",
+          "x": 136.5,
+          "y": 195,
+          "w": 55,
+          "h": 85,
+          "bleed": 0,
+          "rotation": 90
+        }
+      ]
+    }
+  ],
+  "warnings": []
+}

@@ -1,0 +1,443 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/tombigel/repeat-and-crop-spec/schemas/project.schema.json",
+  "title": "Repeat & Crop project",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "apiVersion",
+    "sheet",
+    "spacing",
+    "grid",
+    "copies",
+    "marks",
+    "artwork"
+  ],
+  "properties": {
+    "apiVersion": {
+      "type": "string",
+      "pattern": "^1\\.[0-9]+$"
+    },
+    "sheet": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "size",
+        "orientation",
+        "margin"
+      ],
+      "properties": {
+        "size": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "w",
+            "h"
+          ],
+          "properties": {
+            "w": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "maximum": 5000
+            },
+            "h": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "maximum": 5000
+            },
+            "preset": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        },
+        "orientation": {
+          "enum": [
+            "portrait",
+            "landscape"
+          ]
+        },
+        "margin": {
+          "type": "number",
+          "minimum": 0
+        }
+      }
+    },
+    "spacing": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "gapX",
+        "gapY",
+        "center"
+      ],
+      "properties": {
+        "gapX": {
+          "type": "number",
+          "minimum": 0
+        },
+        "gapY": {
+          "type": "number",
+          "minimum": 0
+        },
+        "center": {
+          "type": "boolean"
+        }
+      }
+    },
+    "grid": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "sizing",
+        "w",
+        "h",
+        "perSheet",
+        "bleed",
+        "bleedModel",
+        "rotate"
+      ],
+      "properties": {
+        "sizing": {
+          "enum": [
+            "fixed",
+            "fitN",
+            "fitNMax"
+          ]
+        },
+        "w": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 5000
+        },
+        "h": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 5000
+        },
+        "preset": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Label only; the core ignores it."
+        },
+        "perSheet": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "bleed": {
+          "type": "number",
+          "minimum": 0
+        },
+        "bleedModel": {
+          "enum": [
+            "inside",
+            "around"
+          ]
+        },
+        "rotate": {
+          "type": "boolean"
+        }
+      }
+    },
+    "copies": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "mode",
+        "n"
+      ],
+      "properties": {
+        "mode": {
+          "enum": [
+            "auto",
+            "fill",
+            "exact"
+          ]
+        },
+        "n": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "marks": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "outer",
+        "inner",
+        "weight",
+        "color",
+        "outline"
+      ],
+      "properties": {
+        "outer": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "enabled",
+            "style",
+            "offset",
+            "length"
+          ],
+          "properties": {
+            "enabled": {
+              "type": "boolean"
+            },
+            "style": {
+              "enum": [
+                "item",
+                "edge"
+              ]
+            },
+            "offset": {
+              "type": "number",
+              "minimum": 0
+            },
+            "length": {
+              "type": "number",
+              "minimum": 0
+            }
+          }
+        },
+        "inner": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "enabled",
+            "size"
+          ],
+          "properties": {
+            "enabled": {
+              "type": "boolean"
+            },
+            "size": {
+              "type": "number",
+              "minimum": 0
+            }
+          }
+        },
+        "weight": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 10
+        },
+        "color": {
+          "type": "string",
+          "pattern": "^#[0-9A-Fa-f]{6}$"
+        },
+        "outline": {
+          "type": "boolean"
+        }
+      }
+    },
+    "artwork": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "name",
+          "source",
+          "fit",
+          "override"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{1,64}$"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 256
+          },
+          "source": {
+            "oneOf": [
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "path"
+                ],
+                "properties": {
+                  "path": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "page": {
+                    "type": "integer",
+                    "minimum": 1
+                  }
+                }
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "data",
+                  "type"
+                ],
+                "properties": {
+                  "data": {
+                    "type": "string",
+                    "contentEncoding": "base64"
+                  },
+                  "type": {
+                    "enum": [
+                      "image/png",
+                      "image/jpeg",
+                      "image/gif",
+                      "image/webp",
+                      "image/svg+xml",
+                      "image/bmp",
+                      "application/pdf"
+                    ]
+                  },
+                  "page": {
+                    "type": "integer",
+                    "minimum": 1
+                  }
+                }
+              }
+            ]
+          },
+          "fit": {
+            "enum": [
+              "cover",
+              "contain"
+            ]
+          },
+          "override": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "sizing",
+                  "w",
+                  "h",
+                  "perSheet",
+                  "bleed",
+                  "bleedModel",
+                  "rotate",
+                  "qty"
+                ],
+                "properties": {
+                  "sizing": {
+                    "enum": [
+                      "fixed",
+                      "fitN",
+                      "fitNMax"
+                    ]
+                  },
+                  "w": {
+                    "type": "number",
+                    "exclusiveMinimum": 0,
+                    "maximum": 5000
+                  },
+                  "h": {
+                    "type": "number",
+                    "exclusiveMinimum": 0,
+                    "maximum": 5000
+                  },
+                  "preset": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "description": "Label only; the core ignores it."
+                  },
+                  "perSheet": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "bleed": {
+                    "type": "number",
+                    "minimum": 0
+                  },
+                  "bleedModel": {
+                    "enum": [
+                      "inside",
+                      "around"
+                    ]
+                  },
+                  "rotate": {
+                    "type": "boolean"
+                  },
+                  "qty": {
+                    "type": "integer",
+                    "minimum": 0
+                  }
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    "manual": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "sheets",
+            "items"
+          ],
+          "properties": {
+            "sheets": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "artwork",
+                  "sheet",
+                  "x",
+                  "y",
+                  "rotation"
+                ],
+                "properties": {
+                  "artwork": {
+                    "type": "string"
+                  },
+                  "sheet": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "x": {
+                    "type": "number"
+                  },
+                  "y": {
+                    "type": "number"
+                  },
+                  "rotation": {
+                    "enum": [
+                      0,
+                      90
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

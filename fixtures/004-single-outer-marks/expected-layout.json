@@ -1,0 +1,18 @@
+{
+  "sheets": [
+    {
+      "items": [
+        {
+          "artwork": "a1",
+          "x": 62.5,
+          "y": 121,
+          "w": 85,
+          "h": 55,
+          "bleed": 0,
+          "rotation": 0
+        }
+      ]
+    }
+  ],
+  "warnings": []
+}

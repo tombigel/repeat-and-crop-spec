@@ -1,0 +1,300 @@
+# Repeat & Crop: API Specification
+
+**Version 1.0.0-draft · 30 Nov 2026**
+
+Repeat & Crop fills a print sheet with artwork, adds bleed and crop marks, and writes a print-ready PDF. This document is the source of truth for every implementation. Two independent implementations follow it and share no code:
+
+| Implementation | Repository | Language | PDF output |
+| --- | --- | --- | --- |
+| Mac app + `repeatcrop` CLI | `tombigel/RepeatAndCrop` (public, MIT) | Swift | Core Graphics / PDFKit |
+| Web app | `tombigel/repeat-and-crop-web` (private) | TypeScript | pdf-lib |
+
+The words MUST, SHOULD and MAY are used as in RFC 2119. Sections marked *normative* define exact behaviour; everything else is guidance.
+
+## Contents
+
+1. [Rules for changes](#1-rules-for-changes)
+2. [Units and coordinates](#2-units-and-coordinates)
+3. [Concepts and box model](#3-concepts-and-box-model)
+4. [Project document](#4-project-document)
+5. [Operations](#5-operations)
+6. [Resolving sizes](#6-resolving-sizes-normative)
+7. [Layout](#7-layout-normative)
+8. [Crop marks](#8-crop-marks-normative)
+9. [Rendering the PDF](#9-rendering-the-pdf)
+10. [CLI](#10-cli)
+11. [Presets module](#11-presets-module)
+12. [Conformance](#12-conformance)
+13. [Security requirements](#13-security-requirements)
+14. [Not in v1](#14-not-in-v1)
+
+## 1. Rules for changes
+
+- Every behaviour change starts in this repository: SPEC.md, the schemas and the fixtures change first, in one pull request. Implementations follow.
+- The API uses semantic versioning. Project and presets files carry `apiVersion`. An implementation MUST open any file with the same major version and MUST refuse a newer major version with a clear message.
+- Anything this document does not define is free per platform: UI, preview quality, file dialogs, printing, shortcuts, storage locations.
+
+## 2. Units and coordinates
+
+- All lengths are millimetres. Mark weight is points (1 pt = 25.4/72 mm).
+- Display units (mm or in) are a UI choice and are never stored.
+- The sheet origin is its top-left corner; x grows right, y grows down.
+- Computed lengths are rounded to 0.001 mm when written out (layout JSON, marks JSON). Comparisons in conformance tests use a tolerance of 0.01 mm.
+- A comparison `a ≤ b` in the algorithms below means `a ≤ b + 1e-6`.
+
+## 3. Concepts and box model
+
+Every placed copy (an **item**) is three nested boxes:
+
+| Box | Meaning |
+| --- | --- |
+| Trim box | The finished, cut size. Crop marks always mark the trim. |
+| Bleed | Extra artwork beyond the trim on every side, cut away after printing. |
+| Artwork box | Trim + bleed on every side. This is what is drawn, and what layout spaces out. |
+
+- **Sheet:** the paper, W × H.
+- **Margin:** space kept clear on all four sides. The **printable area** is the sheet minus the margin.
+- **Gap:** space between neighbouring artwork boxes, across (`gapX`) and down (`gapY`). Gap 0 means the artwork touches.
+- **Grid:** the shared size every artwork uses unless it has an `override`.
+
+**Bleed model** (per grid or per override):
+
+- `inside` (default, like CSS border-box): the artwork box is the size you set; the trim is inset by the bleed. An A7 (74 × 105) with 3 mm bleed cuts to 68 × 99.
+- `around` (like CSS content-box): the trim is the size you set; the artwork box grows by the bleed on each side.
+
+## 4. Project document
+
+File extension: `.repeatcrop.json`. JSON Schema: [`schemas/project.schema.json`](schemas/project.schema.json). Example:
+
+```json
+{
+  "apiVersion": "1.0",
+  "sheet":   { "size": { "w": 210, "h": 297, "preset": "A4" },
+               "orientation": "portrait", "margin": 10 },
+  "spacing": { "gapX": 4, "gapY": 4, "center": true },
+  "grid":    { "sizing": "fixed", "w": 85, "h": 55, "preset": null, "perSheet": 8,
+               "bleed": 0, "bleedModel": "inside", "rotate": true },
+  "copies":  { "mode": "auto", "n": 1 },
+  "marks":   { "outer": { "enabled": true, "style": "item", "offset": 2, "length": 5 },
+               "inner": { "enabled": false, "size": 6 },
+               "weight": 0.25, "color": "#000000", "outline": false },
+  "artwork": [
+    { "id": "a1", "name": "Card", "source": { "path": "card.pdf", "page": 1 },
+      "fit": "cover", "override": null }
+  ],
+  "manual": null
+}
+```
+
+Field rules:
+
+- `sheet.size`: always numbers. `preset` is an optional label recording which preset filled the numbers in. The core ignores it (see §11).
+- `sheet.orientation`: `portrait` uses W = min(w, h), H = max(w, h); `landscape` uses W = max, H = min.
+- `grid.sizing`: `fixed` | `fitN` | `fitNMax` (see §6). `grid.preset` is a label, like `sheet.size.preset`.
+- `copies.mode`: `auto` | `fill` | `exact` (see §7.3). `copies.n` is used by `exact`.
+- `artwork[].source`: `{ "path", "page"? }` relative to the project file, or `{ "data": base64, "type": MIME }` for a self-contained file. `page` is 1-based and only for PDF.
+- `artwork[].fit`: `cover` (fills the artwork box, crops the image edges) or `contain` (whole image visible, centred, white elsewhere).
+- `artwork[].override`: `null` to use the grid, or an object with all grid fields plus `qty` to size this artwork alone. For `fixed`, `qty` is the number of copies (0 = fill the rest of the sheet); for `fitN`/`fitNMax`, `perSheet` applies and `qty` is ignored.
+- `manual`: `null` for auto layout, or `{ "sheets": n, "items": [ { "artwork", "sheet", "x", "y", "rotation" } ] }` with x, y = trim top-left in mm and rotation 0 or 90. When `manual` is set, `layout` returns these items unchanged (after validation) instead of running §7.
+
+## 5. Operations
+
+All operations are pure and deterministic.
+
+| Operation | Input | Output |
+| --- | --- | --- |
+| `validate` | project | list of errors: schema violations, unknown artwork ids in `manual`, non-positive sizes, unsupported `apiVersion` |
+| `inspect` | artwork source | `ArtworkInfo`: `{ id, kind: "raster" \| "vector", pixelWidth?, pixelHeight?, pageWidth?, pageHeight? }` (page sizes in mm) |
+| `resolve` | project + ArtworkInfo[] | per artwork: artwork box, trim box, bleed, rotate allowed, effective dpi (§6) |
+| `layout` | project + ArtworkInfo[] | `Layout` ([`schemas/layout.schema.json`](schemas/layout.schema.json)) |
+| `marks` | project + Layout | per sheet: list of segments `[x1, y1, x2, y2]` |
+| `render` | project + Layout + marks + sources | PDF bytes (§9) |
+
+Warning codes (in `Layout.warnings`, each `{ code, artwork? }`):
+
+| Code | When |
+| --- | --- |
+| `bleed_exceeds_size` | an artwork's trim would be 0 or negative |
+| `larger_than_printable` | an artwork box does not fit the printable area in either allowed orientation |
+| `low_dpi` | effective dpi < 200 |
+| `load_failed` | a source could not be read or decoded |
+
+## 6. Resolving sizes (normative)
+
+For each artwork, take its settings `g` = `override` if set, else `grid`. Let `b = g.bleed`, `AW = W − 2·margin`, `AH = H − 2·margin`, `gx = gapX`, `gy = gapY`, and `ex = 2b` when `bleedModel = around`, else `0`.
+
+**Scale `s`:**
+
+- `fixed`: `s = 1`.
+- `fitN` / `fitNMax`: let `N = max(1, g.perSheet)`. For each orientation allowed (`(g.w, g.h)`, plus `(g.h, g.w)` when `g.rotate`), and each column count `c = 1…N` with rows `r = ⌈N / c⌉`:
+  `s_c = min( (AW − (c−1)·gx − c·ex) / (c·w0), (AH − (r−1)·gy − r·ex) / (r·h0) )`.
+  `s` = the largest `s_c`, floored at 0. For `fitNMax`, `s = min(s, 1)`. Then `s = s × 0.999999` (guards against rounding pushing the last item out).
+
+**Boxes** (unrotated):
+
+- `inside`: artwork box = `(g.w·s, g.h·s)`; trim = `(g.w·s − 2b, g.h·s − 2b)`.
+- `around`: trim = `(g.w·s, g.h·s)`; artwork box = trim + `2b` on each axis.
+
+If either trim dimension is ≤ 0, the artwork is skipped with `bleed_exceeds_size`.
+
+**Effective dpi:** with the artwork box in inches `(bw, bh)` and the image `(pw, ph)` pixels: `cover` → `max(pw/bw, ph/bh)`; `contain` → `min(pw/bw, ph/bh)`. Vector artwork has no dpi.
+
+## 7. Layout (normative)
+
+### 7.1 Orientation
+
+For each artwork, `count(w, h) = ⌊(AW + gx)/(w + gx)⌋ · ⌊(AH + gy)/(h + gy)⌋` using artwork boxes. The artwork is rotated 90° when `g.rotate` and `count(h, w) > count(w, h)`. All items of one artwork share its orientation. Rotation is clockwise: the image's top edge ends up on the right.
+
+An artwork whose (oriented) artwork box exceeds `AW × AH` is skipped with `larger_than_printable`.
+
+### 7.2 Placement
+
+Artworks are placed in this order: shared-grid artworks in list order, then artworks with an override in list order. Placement fills rows left to right, top to bottom, working in artwork boxes relative to the printable area's top-left:
+
+```
+place(a, mayAddSheet):
+  (w, h) = oriented artwork box of a
+  cap    = a uses fitN/fitNMax ? perSheet : ∞
+  if itemsOnSheet[s] ≥ cap:      if !mayAddSheet return false; newSheet()
+  if x > 0 and x + w > AW:       y += rowHeight + gy; x = 0; rowHeight = 0
+  if y + h > AH:                 if !mayAddSheet return false; newSheet()
+  add item (sheet s, artwork box at (x, y))
+  x += w + gx; rowHeight = max(rowHeight, h); itemsOnSheet[s] += 1
+  return true
+
+newSheet(): s += 1; x = y = rowHeight = 0
+```
+
+An artwork with an override in a fit mode starts on a new sheet when the current sheet already has items.
+
+### 7.3 Copies
+
+`sharedCount` = number of artworks without an override.
+
+| `copies.mode` | Effective mode | Copies per shared artwork in the first pass |
+| --- | --- | --- |
+| `auto` | `fill` if `sharedCount ≤ 1`, else `exact` with n = 1 | 1 |
+| `fill` | `fill` | 1 |
+| `exact` | `exact` | `max(0, n)` |
+
+1. **First pass:** for each artwork in placement order, call `place(a, true)` k times: k from the table for shared artworks; for overrides, `perSheet` in fit modes, else `qty` (0 counts as 1).
+2. **Fill pass:** `fillers` = shared artworks when the effective mode is `fill`, plus overrides with `fixed` sizing and `qty = 0`. Cycle through `fillers` in order (a, b, c, a, b…) calling `place(f, false)` until it returns false.
+3. Stop at 5,000 items in total.
+
+### 7.4 Centering
+
+When `spacing.center` is true, each sheet's items are shifted together so the bounding box of their artwork boxes is centred in the printable area. Otherwise the block starts at the printable area's top-left. Finally every position is offset by `margin`, and item positions are reported as **trim** top-left: artwork box position + bleed.
+
+### 7.5 Output
+
+`Layout = { sheets: [ { items: [ { artwork, x, y, w, h, bleed, rotation } ] } ], warnings }` where `w, h` are the trim size as placed on the sheet (already swapped when rotation = 90). The number of sheets is the highest sheet index used + 1 (at least 1).
+
+## 8. Crop marks (normative)
+
+Marks are straight segments on trim lines. All items of one sheet are considered together. Let `R` = the artwork boxes of the sheet's items.
+
+**Outer marks** (`marks.outer.enabled`), with `o = offset`, `l = length`:
+
+- `style = item`: for each item with trim `(L, T, Rt, B)` and bleed `b`, let `d = b + o`. For each corner, in the order (L,T), (L,B), (Rt,T), (Rt,B), add a horizontal segment from `(cx ± d, cy)` to `(cx ± (d + l), cy)` and a vertical segment from `(cx, cy ± d)` to `(cx, cy ± (d + l))`, pointing away from the item. Each segment is clipped against every other item's artwork box.
+- `style = edge`: let `(gl, gt, gr, gb)` be the bounding box of all artwork boxes. For each distinct trim x (left and right edges): a segment from `(x, gt − o)` to `(x, gt − o − l)` and from `(x, gb + o)` to `(x, gb + o + l)`. For each distinct trim y: from `(gl − o, y)` to `(gl − o − l, y)` and from `(gr + o, y)` to `(gr + o + l, y)`. Each is clipped against all artwork boxes.
+
+**Inner marks** (`marks.inner.enabled`), with `a = size / 2`: at each trim corner of each item, four arms of length `a` (right, left, down, up), not clipped against artwork.
+
+**Clipping** (segment from start P toward end Q, length L):
+
+1. For each box, expanded by 0.4 mm on every side, find where the segment enters it. If the start point is inside a box, drop the segment. Otherwise shorten the segment to end where it first enters any box.
+2. If the start point lies outside the sheet, drop the segment. Shorten it to end at the sheet edge.
+3. Drop segments shorter than 0.8 mm.
+4. Drop exact duplicates (same four coordinates after rounding to 0.01 mm).
+
+**Style:** stroke weight `marks.weight` pt, colour `marks.color` (RGB hex). With `marks.outline`, every segment is first drawn in white at 3× the weight, then in the colour.
+
+## 9. Rendering the PDF
+
+- One page per sheet; the MediaBox equals the sheet size exactly.
+- **No resampling:** JPEG data is embedded byte for byte (CMYK kept); PNG is embedded losslessly; PDF pages are placed as vector form XObjects; SVG is converted to vector paths where the platform allows, otherwise rasterised at ≥ 600 dpi.
+- Each item's image is placed over its artwork box (trim + bleed) according to `fit`, rotated per `rotation`, and clipped to the artwork box.
+- Marks are vector strokes drawn above all artwork.
+- The PDF MUST NOT contain JavaScript, launch actions, external references or embedded files.
+
+## 10. CLI
+
+Both CLIs implement the same grammar. The binary is `repeatcrop`; Homebrew also installs the alias `rnc`.
+
+```
+repeatcrop ART... [options] -o sheet.pdf
+repeatcrop --project job.repeatcrop.json [options] -o sheet.pdf
+
+  --sheet A4|210x297     --landscape       --margin 10     --gap 4[,4]   --no-center
+  --size 85x55 | --per-sheet 8 [--max 85x55]
+  --bleed 3 [--bleed-around]   --no-rotate   --fit cover|contain
+  --copies auto|fill|N
+  --marks outer,inner|none   --mark-style item|edge   --mark-offset 2
+  --mark-length 5   --cross-size 6   --mark-weight 0.25   --mark-color '#000'
+  --mark-outline
+  --layout-json          print the Layout as JSON instead of writing a PDF
+  --marks-json           print the crop-mark segments as JSON
+  --save-project FILE    write the effective project file
+  --strict               treat warnings as errors
+  --version | --help
+
+repeatcrop presets list [sheets|artwork]
+repeatcrop presets add sheet "My card stock" 230x330
+repeatcrop presets add artwork "Round sticker 60" 60x60 [--bleed 2] [--bleed-around]
+repeatcrop presets delete sheet|artwork NAME
+repeatcrop presets hide|show sheet|artwork NAME
+repeatcrop presets export [FILE]
+repeatcrop presets import FILE [--replace]
+```
+
+- Lengths accept `mm` (default) or `in` (`3.5in`).
+- Options given with `--project` override the file's values.
+- Exit codes: 0 done, 1 warnings with `--strict`, 2 invalid input or failure.
+- Output goes only to the `-o` path or stdout; the CLI never writes anywhere else except the presets store for `presets` commands.
+
+## 11. Presets module
+
+Presets sit **outside the core**. The UI and the CLI turn a preset name into numbers before calling the core; the project stores the numbers and keeps the name only as the `preset` label. The core never sees a preset name, so the same project file gives the same PDF on any machine.
+
+- **Presets file** ([`schemas/presets.schema.json`](schemas/presets.schema.json)): user sheet presets, user artwork presets (optionally with bleed and bleed model), and hidden built-ins.
+- **Built-in presets:** [`presets/builtin.json`](presets/builtin.json). Every implementation offers exactly this list.
+- **Lookup:** case-insensitive; a user preset with a built-in's name wins; hidden presets are left out of lists but still resolve by name.
+- **Operations:** `presets.list`, `presets.resolve`, `presets.save`, `presets.delete`, `presets.hide`, `presets.show`, `presets.export`, `presets.import` (merge or replace).
+- **Storage** is per platform and not specified: Mac preferences, browser storage. Only the file format is shared.
+- Sizes accepted: 1 mm to 5000 mm on each side.
+
+## 12. Conformance
+
+The [`fixtures/`](fixtures/) folder holds one folder per case:
+
+| File | Content |
+| --- | --- |
+| `project.json` | the input project |
+| `artwork.json` | `ArtworkInfo[]` for every artwork in the project |
+| `expected-layout.json` | the expected `Layout` |
+| `expected-marks.json` | optional: expected segments per sheet |
+| `README.md` | one paragraph: what the case covers and how the numbers were derived |
+
+An implementation conforms when, for every fixture:
+
+- the number of sheets and items per sheet match, item order included;
+- every item's `artwork`, `rotation` match and `x, y, w, h, bleed` match within 0.01 mm;
+- warnings match by code and artwork, order ignored;
+- marks match as an unordered set of segments, each compared in either direction within 0.01 mm.
+
+Both CLIs expose `--layout-json` and `--marks-json` so the suite can run against them headlessly; the web implementation runs the same fixtures through its core in its test runner.
+
+## 13. Security requirements
+
+All implementations MUST:
+
+- Treat every input file (images, PDFs, SVGs, project files, presets files) as untrusted. Parse with platform decoders or well-maintained libraries; enforce limits: 200 MB per file, 50,000 × 50,000 px per image, 500 pages per PDF.
+- Never execute scripts from inputs: SVG `<script>`, event handlers and external references are ignored; PDF actions and JavaScript are ignored.
+- Never fetch network resources referenced by inputs.
+- Resolve `source.path` relative to the project file and refuse paths that escape its folder (`..`, absolute paths) unless the user opened that file explicitly.
+- Make no network connections of their own, except the web app loading its own static assets.
+- Write output only where the user chose.
+
+## 14. Not in v1
+
+Colour management and CMYK conversion, spot colours, registration black, booklets and signatures, duplex, die lines, mixed orientations inside one artwork's run, filling leftover strips with rotated copies, mirrored or stretched bleed for artwork without bleed, cutting-machine registration marks (Silhouette, Cricut).

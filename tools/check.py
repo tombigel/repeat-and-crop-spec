@@ -1,0 +1,77 @@
+#!/usr/bin/env python3
+"""Checks the spec repo: every JSON file parses, every fixture has its files,
+and fixtures/presets validate against the schemas.
+
+Uses the `jsonschema` package when installed (pip install jsonschema) for full
+validation; without it, falls back to checking required keys only.
+Exit code 0 = all good, 1 = problems found.
+"""
+import json
+import pathlib
+import sys
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+problems = []
+
+
+def load(path):
+    try:
+        return json.loads(path.read_text(encoding="utf-8"))
+    except Exception as err:  # noqa: BLE001 - report any parse failure
+        problems.append(f"{path.relative_to(ROOT)}: does not parse ({err})")
+        return None
+
+
+try:
+    import jsonschema  # type: ignore
+except ImportError:
+    jsonschema = None
+
+
+def validate(instance, schema_name, where):
+    schema = load(ROOT / "schemas" / schema_name)
+    if instance is None or schema is None:
+        return
+    if jsonschema:
+        validator = jsonschema.Draft202012Validator(schema)
+        for err in validator.iter_errors(instance):
+            path = "/".join(str(p) for p in err.absolute_path) or "(root)"
+            problems.append(f"{where}: {path}: {err.message}")
+    else:
+        for key in schema.get("required", []):
+            if key not in instance:
+                problems.append(f"{where}: missing required key '{key}'")
+
+
+for path in sorted(ROOT.rglob("*.json")):
+    if ".git" not in path.parts:
+        load(path)
+
+validate(load(ROOT / "presets" / "builtin.json"), "presets.schema.json", "presets/builtin.json")
+
+fixtures = sorted(p for p in (ROOT / "fixtures").iterdir() if p.is_dir())
+for fx in fixtures:
+    name = fx.name
+    for required in ("project.json", "artwork.json", "expected-layout.json", "README.md"):
+        if not (fx / required).exists():
+            problems.append(f"fixtures/{name}: missing {required}")
+    project = load(fx / "project.json") if (fx / "project.json").exists() else None
+    validate(project, "project.schema.json", f"fixtures/{name}/project.json")
+    if (fx / "expected-layout.json").exists():
+        validate(load(fx / "expected-layout.json"), "layout.schema.json", f"fixtures/{name}/expected-layout.json")
+    if (fx / "expected-marks.json").exists():
+        validate(load(fx / "expected-marks.json"), "marks.schema.json", f"fixtures/{name}/expected-marks.json")
+    if project and (fx / "artwork.json").exists():
+        info = load(fx / "artwork.json") or []
+        ids = {a["id"] for a in project.get("artwork", [])}
+        have = {a.get("id") for a in info}
+        if ids - have:
+            problems.append(f"fixtures/{name}: artwork.json lacks {sorted(ids - have)}")
+
+mode = "full schema validation" if jsonschema else "required-keys check (install jsonschema for full validation)"
+if problems:
+    print(f"✗ {len(problems)} problem(s), {mode}:")
+    for p in problems:
+        print("  -", p)
+    sys.exit(1)
+print(f"✓ {len(fixtures)} fixtures and all JSON files OK ({mode})")

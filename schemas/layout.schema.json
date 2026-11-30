@@ -1,0 +1,91 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/tombigel/repeat-and-crop-spec/schemas/layout.schema.json",
+  "title": "Repeat & Crop layout (output of the layout operation)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "sheets",
+    "warnings"
+  ],
+  "properties": {
+    "sheets": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "items"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "artwork",
+                "x",
+                "y",
+                "w",
+                "h",
+                "bleed",
+                "rotation"
+              ],
+              "properties": {
+                "artwork": {
+                  "type": "string"
+                },
+                "x": {
+                  "type": "number"
+                },
+                "y": {
+                  "type": "number"
+                },
+                "w": {
+                  "type": "number"
+                },
+                "h": {
+                  "type": "number"
+                },
+                "bleed": {
+                  "type": "number"
+                },
+                "rotation": {
+                  "enum": [
+                    0,
+                    90
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "warnings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "code"
+        ],
+        "properties": {
+          "code": {
+            "enum": [
+              "bleed_exceeds_size",
+              "larger_than_printable",
+              "low_dpi",
+              "load_failed"
+            ]
+          },
+          "artwork": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}

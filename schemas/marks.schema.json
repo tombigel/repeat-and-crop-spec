@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/tombigel/repeat-and-crop-spec/schemas/marks.schema.json",
+  "title": "Repeat & Crop crop-mark segments (output of the marks operation)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "sheets"
+  ],
+  "properties": {
+    "sheets": {
+      "type": "array",
+      "items": {
+        "type": "array",
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 4,
+          "maxItems": 4
+        }
+      }
+    }
+  }
+}
