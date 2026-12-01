@@ -57,6 +57,10 @@
                     0,
                     90
                   ]
+                },
+                "bleedY": {
+                  "type": "number",
+                  "description": "Top and bottom bleed as placed, when it differs from bleed (left and right)."
                 }
               }
             }

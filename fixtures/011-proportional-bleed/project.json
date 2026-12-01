@@ -1,0 +1,81 @@
+{
+  "apiVersion": "1.0",
+  "sheet": {
+    "size": {
+      "w": 210,
+      "h": 297,
+      "preset": "A4"
+    },
+    "orientation": "portrait",
+    "margin": 10
+  },
+  "spacing": {
+    "gapX": 20,
+    "gapY": 20,
+    "center": true
+  },
+  "grid": {
+    "sizing": "fixed",
+    "w": 40,
+    "h": 80,
+    "preset": null,
+    "perSheet": 8,
+    "bleed": 3,
+    "bleedModel": "inside",
+    "bleedProportional": true,
+    "rotate": false
+  },
+  "copies": {
+    "mode": "exact",
+    "n": 2
+  },
+  "marks": {
+    "outer": {
+      "enabled": true,
+      "style": "item",
+      "offset": 2,
+      "length": 5
+    },
+    "inner": {
+      "enabled": false,
+      "size": 6
+    },
+    "weight": 0.25,
+    "color": "#000000",
+    "outline": false
+  },
+  "artwork": [
+    {
+      "id": "a1",
+      "name": "Tall card",
+      "source": {
+        "path": "a1.pdf"
+      },
+      "fit": "cover",
+      "override": null,
+      "copies": null
+    },
+    {
+      "id": "a2",
+      "name": "Wide strip",
+      "source": {
+        "path": "a2.pdf"
+      },
+      "fit": "cover",
+      "override": {
+        "sizing": "fixed",
+        "w": 100,
+        "h": 25,
+        "preset": null,
+        "perSheet": 8,
+        "bleed": 4,
+        "bleedModel": "around",
+        "bleedProportional": true,
+        "rotate": true,
+        "qty": 2
+      },
+      "copies": null
+    }
+  ],
+  "manual": null
+}

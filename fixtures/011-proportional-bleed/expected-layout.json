@@ -1,0 +1,49 @@
+{
+  "sheets": [
+    {
+      "items": [
+        {
+          "artwork": "a1",
+          "x": 32.5,
+          "y": 30.5,
+          "w": 36.0,
+          "h": 72.0,
+          "bleed": 2.0,
+          "bleedY": 4.0,
+          "rotation": 0
+        },
+        {
+          "artwork": "a1",
+          "x": 92.5,
+          "y": 30.5,
+          "w": 36.0,
+          "h": 72.0,
+          "bleed": 2.0,
+          "bleedY": 4.0,
+          "rotation": 0
+        },
+        {
+          "artwork": "a2",
+          "x": 152.5,
+          "y": 32.5,
+          "w": 25,
+          "h": 100,
+          "bleed": 2.0,
+          "bleedY": 6.0,
+          "rotation": 90
+        },
+        {
+          "artwork": "a2",
+          "x": 32.5,
+          "y": 164.5,
+          "w": 25,
+          "h": 100,
+          "bleed": 2.0,
+          "bleedY": 6.0,
+          "rotation": 90
+        }
+      ]
+    }
+  ],
+  "warnings": []
+}

@@ -62,6 +62,8 @@ Every placed copy (an **item**) is three nested boxes:
 - `inside` (default, like CSS border-box): the artwork box is the size you set; the trim is inset by the bleed. An A7 (74 × 105) with 3 mm bleed cuts to 68 × 99.
 - `around` (like CSS content-box): the trim is the size you set; the artwork box grows by the bleed on each side.
 
+**Proportional bleed** (`bleedProportional`, per grid or per override, default `false`): a uniform bleed changes the shape of a box that isn't square (a 10 × 20 box with 3 mm bleed inside cuts to 4 × 14, no longer 1 : 2). With `bleedProportional`, the longer side gets more bleed and the shorter side less, so the trim and the artwork box keep the size's proportions, within limits (§6): a 10 × 20 size with bleed 3 gets 2 on the left and right and 4 on the top and bottom.
+
 ## 4. Project document
 
 File extension: `.repeatcrop`. A project file is either this JSON document (UTF-8; `.repeatcrop.json` is also read) or a *project package*: a ZIP archive holding the JSON document as `project.json` and artwork files under `artwork/` (see *Project packages* below). Readers tell them apart by the first bytes: `PK\x03\x04` is a package, anything else is JSON. JSON Schema: [`schemas/project.schema.json`](schemas/project.schema.json). Example:
@@ -134,21 +136,25 @@ Each artwork gets at most one of `load_failed`, `bleed_exceeds_size` and `larger
 
 ## 6. Resolving sizes (normative)
 
-For each artwork, take its settings `g` = `override` if set, else `grid`. Let `b = g.bleed`, `AW = W − 2·margin`, `AH = H − 2·margin`, `gx = gapX`, `gy = gapY`, and `ex = 2b` when `bleedModel = around`, else `0`.
+For each artwork, take its settings `g` = `override` if set, else `grid`. Let `b = g.bleed`, `AW = W − 2·margin`, `AH = H − 2·margin`, `gx = gapX`, `gy = gapY`.
+
+**Bleed per axis:** `bx` is the bleed on the left and right edges and `by` on the top and bottom, for the size unrotated. Without `g.bleedProportional`, `bx = by = b`. With it, `bx = clamp(2b·g.w / (g.w + g.h))` and `by = clamp(2b·g.h / (g.w + g.h))`, where `clamp(v) = min(max(v, b/2), 3b/2)`: no side gets less than half the bleed or more than one and a half times it. (Unclamped, `bx : by = g.w : g.h` and `bx + by = 2b`, so the shape is kept exactly; a size more elongated than 1 : 3 hits the limits and keeps it only approximately.) Let `exw = 2bx`, `exh = 2by` when `bleedModel = around`, else `0`.
 
 **Scale `s`:**
 
 - `fixed`: `s = 1`.
 - `fitN` / `fitNMax`: let `N = max(1, g.perSheet)`. For each orientation allowed (`(g.w, g.h)`, plus `(g.h, g.w)` when `g.rotate`), and each column count `c = 1…N` with rows `r = ⌈N / c⌉`:
-  `s_c = min( (AW − (c−1)·gx − c·ex) / (c·w0), (AH − (r−1)·gy − r·ex) / (r·h0) )`.
+  `s_c = min( (AW − (c−1)·gx − c·ew) / (c·w0), (AH − (r−1)·gy − r·eh) / (r·h0) )`, with `(ew, eh) = (exw, exh)` for `(g.w, g.h)` and `(exh, exw)` for `(g.h, g.w)`.
   `s` = the largest `s_c`, floored at 0. For `fitNMax`, `s = min(s, 1)`. Then `s = s × 0.999999` (guards against rounding pushing the last item out).
 
 An artwork with no `ArtworkInfo` is skipped with `load_failed` before any of this.
 
 **Boxes** (unrotated):
 
-- `inside`: artwork box = `(g.w·s, g.h·s)`; trim = `(g.w·s − 2b, g.h·s − 2b)`.
-- `around`: trim = `(g.w·s, g.h·s)`; artwork box = trim + `2b` on each axis.
+- `inside`: artwork box = `(g.w·s, g.h·s)`; trim = `(g.w·s − 2bx, g.h·s − 2by)`.
+- `around`: trim = `(g.w·s, g.h·s)`; artwork box = `(g.w·s + 2bx, g.h·s + 2by)`.
+
+When the artwork is rotated (§7.1), its boxes and its bleeds turn with it: placed, the bleed on the left and right edges is `by` and on the top and bottom `bx`.
 
 If either trim dimension is ≤ 0, the artwork is skipped with `bleed_exceeds_size`.
 
@@ -205,11 +211,11 @@ An artwork with an override in a fit mode starts on a new sheet when the current
 
 ### 7.4 Centering
 
-When `spacing.center` is true, each sheet's items are shifted together so the bounding box of their artwork boxes is centred in the printable area. Otherwise the block starts at the printable area's top-left. Finally every position is offset by `margin`, and item positions are reported as **trim** top-left: artwork box position + bleed.
+When `spacing.center` is true, each sheet's items are shifted together so the bounding box of their artwork boxes is centred in the printable area. Otherwise the block starts at the printable area's top-left. Finally every position is offset by `margin`, and item positions are reported as **trim** top-left: artwork box position + (placed left/right bleed, placed top/bottom bleed).
 
 ### 7.5 Output
 
-`Layout = { sheets: [ { items: [ { artwork, x, y, w, h, bleed, rotation } ] } ], warnings }` where `w, h` are the trim size as placed on the sheet (already swapped when rotation = 90). The number of sheets is the highest sheet index used + 1 (at least 1).
+`Layout = { sheets: [ { items: [ { artwork, x, y, w, h, bleed, bleedY?, rotation } ] } ], warnings }` where `w, h` are the trim size as placed on the sheet (already swapped when rotation = 90), `bleed` is the bleed on the left and right edges as placed, and `bleedY` the bleed on the top and bottom as placed. `bleedY` is given only when it differs from `bleed` by more than 0.0005 mm; when absent it equals `bleed`. The artwork box of an item is its trim widened by `bleed` on the left and right and `bleedY` on the top and bottom. The number of sheets is the highest sheet index used + 1 (at least 1).
 
 ## 8. Crop marks (normative)
 
@@ -217,7 +223,7 @@ Marks are straight segments on trim lines. All items of one sheet are considered
 
 **Outer marks** (`marks.outer.enabled`), with `o = offset`, `l = length`:
 
-- `style = item`: for each item with trim `(L, T, Rt, B)` and bleed `b`, let `d = b + o`. For each corner, in the order (L,T), (L,B), (Rt,T), (Rt,B), add a horizontal segment from `(cx ± d, cy)` to `(cx ± (d + l), cy)` and a vertical segment from `(cx, cy ± d)` to `(cx, cy ± (d + l))`, pointing away from the item. Each segment is clipped against every other item's artwork box.
+- `style = item`: for each item with trim `(L, T, Rt, B)` and placed bleeds `bleed` and `bleedY` (§7.5), let `dh = bleed + o` and `dv = bleedY + o`. For each corner, in the order (L,T), (L,B), (Rt,T), (Rt,B), add a horizontal segment from `(cx ± dh, cy)` to `(cx ± (dh + l), cy)` and a vertical segment from `(cx, cy ± dv)` to `(cx, cy ± (dv + l))`, pointing away from the item. Each segment is clipped against every other item's artwork box.
 - `style = edge`: let `(gl, gt, gr, gb)` be the bounding box of all artwork boxes. For each distinct trim x (left and right edges, in item order, distinct after rounding to 0.001 mm): a segment from `(x, gt − o)` to `(x, gt − o − l)` and from `(x, gb + o)` to `(x, gb + o + l)`. For each distinct trim y: from `(gl − o, y)` to `(gl − o − l, y)` and from `(gr + o, y)` to `(gr + o + l, y)`. These segments lie outside the bounding box, so they skip clipping step 1.
 
 **Inner marks** (`marks.inner.enabled`), with `a = size / 2`: at each trim corner of each item, in the order (L,T), (L,B), (Rt,T), (Rt,B), four arms of length `a` starting at the corner: right, left, down, up. They skip clipping step 1.
@@ -264,7 +270,7 @@ Marks are straight segments on trim lines. All items of one sheet are considered
 
 The PDF above (`pdf`) is the print output. An implementation MAY also offer the formats below; when it does, they follow these rules. Each takes a resolution `dpi`, a whole number from 72 to 1200 (default 300).
 
-- **`pdf-small`:** the same render, except that raster artwork (JPEG or PNG) with more pixels than it needs is scaled down first. For one artwork with pixel size `(pw, ph)` (upright after its EXIF orientation), each of its items needs the scale `s = max(bw·d / pw, bh·d / ph)`, where `(bw, bh)` is the item's artwork box (trim + 2·bleed) in the artwork's own orientation (w and h swapped back for rotation 90) and `d = dpi / 25.4` px per mm; the artwork needs the largest `s` over its items. When that is below 1 / 1.1, the image is scaled to `round(pw·s) × round(ph·s)` pixels (upright), encoded as JPEG (as PNG when it has an alpha channel; quality is the implementation's choice), and used instead of the original only when it has fewer bytes. Vector artwork, PDF and SVG artwork, the background and the marks are unchanged. This is the only case where the no-resampling rule does not hold.
+- **`pdf-small`:** the same render, except that raster artwork (JPEG or PNG) with more pixels than it needs is scaled down first. For one artwork with pixel size `(pw, ph)` (upright after its EXIF orientation), each of its items needs the scale `s = max(bw·d / pw, bh·d / ph)`, where `(bw, bh)` is the item's artwork box (§7.5) in the artwork's own orientation (w and h swapped back for rotation 90) and `d = dpi / 25.4` px per mm; the artwork needs the largest `s` over its items. When that is below 1 / 1.1, the image is scaled to `round(pw·s) × round(ph·s)` pixels (upright), encoded as JPEG (as PNG when it has an alpha channel; quality is the implementation's choice), and used instead of the original only when it has fewer bytes. Vector artwork, PDF and SVG artwork, the background and the marks are unchanged. This is the only case where the no-resampling rule does not hold.
 - **`png`, `jpeg`, `tiff`:** one image per sheet, drawn from the `pdf` output at `dpi`: `round(W·dpi / 25.4) × round(H·dpi / 25.4)` pixels for a sheet of `W × H` mm (after orientation), sRGB, on white, with `dpi` recorded in the file. One sheet is written to the file as named; with several, sheet *n* goes to the name with `-n` before the extension (`sheets.png` → `sheets-1.png`, `sheets-2.png`, …).
 
 ## 10. CLI
@@ -277,7 +283,7 @@ repeatcrop --project job.repeatcrop.json [options] -o sheet.pdf
 
   --sheet A4|210x297     --landscape       --margin 10     --gap 4[,4]   --no-center
   --size 85x55 | --per-sheet 8 [--max 85x55]
-  --bleed 3 [--bleed-around]   --no-rotate   --fit cover|contain
+  --bleed 3 [--bleed-around] [--bleed-proportional]   --no-rotate   --fit cover|contain
   --copies auto|fill|N
   --marks outer,inner|none   --mark-style item|edge   --mark-offset 2
   --mark-length 5   --cross-size 6   --mark-weight 0.25   --mark-color '#000'|auto
@@ -309,7 +315,7 @@ repeatcrop presets import FILE [--replace]
 - `--project` reads JSON or a package.
 - `--fit` applies to every artwork.
 - `--size` sets `grid.sizing = fixed` and `grid.w × grid.h`. `--per-sheet N` sets `grid.perSheet = N` and `grid.sizing = fitN`; with `--max WxH`, `fitNMax` with `grid.w × grid.h` = the maximum. `--per-sheet` without `--max` takes `grid.w × grid.h` from the first artwork's natural size: its page size for vector artwork, its pixel size at 300 dpi for raster (`px × 25.4 / 300` mm). `--size` with `--per-sheet` is an error.
-- `--bleed` sets `grid.bleed`, and `grid.bleedModel = around` with `--bleed-around`, else `inside`.
+- `--bleed` sets `grid.bleed`, and `grid.bleedModel = around` with `--bleed-around`, else `inside`. `--bleed-proportional` sets `grid.bleedProportional = true` (otherwise it stays as the project has it, `false` by default).
 - `--format` picks the output (§9.1; default `pdf`). `--dpi` sets its resolution (72–1200, default 300); it is ignored for `pdf`.
 
 **Defaults:** without `--project`, the project starts from these values, then the options apply: A4 portrait, margin 10, gaps 4 × 4, centred; grid `fixed` 85 × 55, `perSheet` 8, bleed 0 `inside`, rotate on; copies `auto`; outer marks on, `item` style, offset 2, length 5; inner marks off, size 6; weight 0.25 pt, `#000000`, no outline; no background; every artwork `cover` with no override and no own copies; `manual` null. With `--project`, the file's values are the start.
@@ -361,7 +367,7 @@ The [`fixtures/`](fixtures/) folder holds one folder per case:
 An implementation conforms when, for every fixture:
 
 - the number of sheets and items per sheet match, item order included;
-- every item's `artwork`, `rotation` match and `x, y, w, h, bleed` match within 0.01 mm;
+- every item's `artwork`, `rotation` match and `x, y, w, h, bleed, bleedY` match within 0.01 mm (an absent `bleedY` counts as `bleed`);
 - warnings match by code and artwork, order ignored;
 - marks match as an unordered set of segments, each compared in either direction within 0.01 mm;
 - every case in `svg-natural-size.json` and `svg-checks.json` matches;

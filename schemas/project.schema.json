@@ -151,6 +151,10 @@
         },
         "rotate": {
           "type": "boolean"
+        },
+        "bleedProportional": {
+          "type": "boolean",
+          "description": "Keep the size's proportions: bleed per axis (§6). Absent means false."
         }
       }
     },
@@ -386,6 +390,10 @@
                   "qty": {
                     "type": "integer",
                     "minimum": 0
+                  },
+                  "bleedProportional": {
+                    "type": "boolean",
+                    "description": "Keep the size's proportions: bleed per axis (§6). Absent means false."
                   }
                 }
               }
