@@ -324,7 +324,7 @@ Presets sit **outside the core**. The UI and the CLI turn a preset name into num
 
 - **Presets file** ([`schemas/presets.schema.json`](schemas/presets.schema.json)): user sheet presets, user artwork presets (optionally with bleed and bleed model), hidden built-ins, and favourites.
 - **Favourites:** names of sheet and artwork presets, built-in or user, in the order the user marked them. Lists show favourites first, in that order; a hidden preset is not listed even when it is a favourite. Deleting a user preset removes it from the favourites.
-- **Built-in presets:** [`presets/builtin.json`](presets/builtin.json). Every implementation offers exactly this list.
+- **Built-in presets:** [`presets/builtin.json`](presets/builtin.json). Every implementation offers exactly this list, in this order. Built-in sheet presets carry a `group` for grouping lists: `paper` (home and office paper), `photo` (photo paper and postcards), `large` (large and print-shop sheets). User presets may leave it out; lists show them as the user's own. The CLI ignores groups.
 - **Lookup:** case-insensitive; a user preset with a built-in's name wins; hidden presets are left out of lists but still resolve by name.
 - **Operations:** `presets.list`, `presets.resolve`, `presets.save`, `presets.delete`, `presets.hide`, `presets.show`, `presets.favourite`, `presets.unfavourite`, `presets.export`, `presets.import` (merge or replace; merging adds the file's favourites that are not already favourites, at the end).
 - **Storage** is per platform and not specified: Mac preferences, browser storage. Only the file format is shared.

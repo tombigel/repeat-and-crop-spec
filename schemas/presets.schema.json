@@ -39,6 +39,14 @@
             "type": "number",
             "exclusiveMinimum": 0,
             "maximum": 5000
+          },
+          "group": {
+            "enum": [
+              "paper",
+              "photo",
+              "large"
+            ],
+            "description": "For grouping lists: home and office paper, photo paper, large and print-shop sheets."
           }
         }
       }

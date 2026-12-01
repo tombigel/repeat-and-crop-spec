@@ -2,49 +2,124 @@
   "apiVersion": "1.0",
   "sheets": [
     {
+      "name": "A6",
+      "w": 105,
+      "h": 148,
+      "group": "paper"
+    },
+    {
       "name": "A5",
       "w": 148,
-      "h": 210
+      "h": 210,
+      "group": "paper"
     },
     {
       "name": "A4",
       "w": 210,
-      "h": 297
+      "h": 297,
+      "group": "paper"
     },
     {
       "name": "A3",
       "w": 297,
-      "h": 420
+      "h": 420,
+      "group": "paper"
     },
     {
-      "name": "SRA3",
-      "w": 320,
-      "h": 450
+      "name": "JIS B5",
+      "w": 182,
+      "h": 257,
+      "group": "paper"
     },
     {
       "name": "US Letter",
       "w": 215.9,
-      "h": 279.4
+      "h": 279.4,
+      "group": "paper"
     },
     {
       "name": "US Legal",
       "w": 215.9,
-      "h": 355.6
+      "h": 355.6,
+      "group": "paper"
+    },
+    {
+      "name": "Half Letter",
+      "w": 139.7,
+      "h": 215.9,
+      "group": "paper"
+    },
+    {
+      "name": "Executive",
+      "w": 184.15,
+      "h": 266.7,
+      "group": "paper"
     },
     {
       "name": "Tabloid 11×17″",
       "w": 279.4,
-      "h": 431.8
+      "h": 431.8,
+      "group": "paper"
+    },
+    {
+      "name": "3.5×5″",
+      "w": 88.9,
+      "h": 127,
+      "group": "photo"
+    },
+    {
+      "name": "4×6″",
+      "w": 101.6,
+      "h": 152.4,
+      "group": "photo"
+    },
+    {
+      "name": "5×7″",
+      "w": 127,
+      "h": 177.8,
+      "group": "photo"
+    },
+    {
+      "name": "8×10″",
+      "w": 203.2,
+      "h": 254,
+      "group": "photo"
+    },
+    {
+      "name": "10×15 cm",
+      "w": 100,
+      "h": 150,
+      "group": "photo"
+    },
+    {
+      "name": "13×18 cm",
+      "w": 130,
+      "h": 180,
+      "group": "photo"
+    },
+    {
+      "name": "Hagaki postcard",
+      "w": 100,
+      "h": 148,
+      "group": "photo"
+    },
+    {
+      "name": "SRA3",
+      "w": 320,
+      "h": 450,
+      "group": "large"
     },
     {
       "name": "12×18″",
       "w": 304.8,
-      "h": 457.2
+      "h": 457.2,
+      "group": "large"
     },
     {
       "name": "13×19″",
       "w": 330.2,
-      "h": 482.6
+      "h": 482.6,
+      "group": "large"
     }
   ],
   "artwork": [
