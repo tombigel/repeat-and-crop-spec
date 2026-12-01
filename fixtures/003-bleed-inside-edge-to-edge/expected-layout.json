@@ -77,5 +77,10 @@
       ]
     }
   ],
-  "warnings": []
+  "warnings": [
+    {
+      "code": "low_dpi",
+      "artwork": "a1"
+    }
+  ]
 }
