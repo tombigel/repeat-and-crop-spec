@@ -64,7 +64,7 @@ Every placed copy (an **item**) is three nested boxes:
 
 ## 4. Project document
 
-File extension: `.repeatcrop.json`. JSON Schema: [`schemas/project.schema.json`](schemas/project.schema.json). Example:
+File extension: `.repeatcrop`. A project file is either this JSON document (UTF-8; `.repeatcrop.json` is also read) or a *project package*: a ZIP archive holding the JSON document as `project.json` and artwork files under `artwork/` (see *Project packages* below). Readers tell them apart by the first bytes: `PK\x03\x04` is a package, anything else is JSON. JSON Schema: [`schemas/project.schema.json`](schemas/project.schema.json). Example:
 
 ```json
 {
@@ -93,11 +93,18 @@ Field rules:
 - `sheet.background`: `null` (or absent), or a colour `#RRGGBB` that fills the printable area under the artwork (§9), so gaps and the space around the items match artwork with solid edges.
 - `grid.sizing`: `fixed` | `fitN` | `fitNMax` (see §6). `grid.preset` is a label, like `sheet.size.preset`.
 - `copies.mode`: `auto` | `fill` | `exact` (see §7.3). `copies.n` is used by `exact`.
-- `artwork[].source`: `{ "path", "page"? }` relative to the project file, or `{ "data": base64, "type": MIME }` for a self-contained file. `page` is 1-based and only for PDF.
+- `artwork[].source`: `{ "path", "page"? }` relative to the project file, or `{ "data": base64, "type": MIME }` for a self-contained file. `page` is 1-based and only for PDF. In a package, a `path` names the archive entry with that name when there is one (the artwork is *embedded*); otherwise it is relative to the package file's folder (the artwork is *linked*).
 - `artwork[].fit`: `cover` (fills the artwork box, crops the image edges) or `contain` (whole image visible, centred, white elsewhere).
 - `artwork[].copies`: `null` (or absent), or a number ≥ 0: this artwork's own number of copies, used instead of `copies.mode` for it (§7.3). It applies only to an artwork without an override; an override has `qty`.
 - `artwork[].override`: `null` to use the grid, or an object with all grid fields plus `qty` to size this artwork alone. For `fixed`, `qty` is the number of copies (0 = fill the rest of the sheet); for `fitN`/`fitNMax`, `perSheet` applies and `qty` is ignored.
+- `marks.color`: `#RRGGBB`, or `auto`: each mark black or white, whichever stands out more from what is under it (§9).
 - `manual`: `null` for auto layout, or `{ "sheets": n, "items": [ { "artwork", "sheet", "x", "y", "rotation" } ] }` with x, y = trim top-left on the sheet in mm and rotation 0 or 90. When `manual` is set, `layout` runs §6 and the §7.1 size check (with their warnings), then returns the items in the given order with the resolved trim size and bleed, instead of running §7.2–§7.4: no centring, no margin offset. Items of a skipped artwork are left out. The layout has exactly `sheets` sheets.
+
+**Project packages** (normative):
+
+1. A package is a ZIP archive whose entries are stored or deflated, with no encryption, and with UTF-8 names. It holds `project.json` at its root; other entries are artwork files. A writer puts `project.json` first, writes artwork under `artwork/` with unique names, stores artwork files as they are (no recompression), and gives every embedded artwork a `path` naming its entry and no `data`.
+2. A reader refuses the whole package when: it isn't a ZIP it can read; it has no `project.json`; an entry's name is empty, starts with `/`, contains `\`, `:` or a `..` segment, or appears twice; an entry is encrypted or uses another compression method; it has more than 1,000 entries; an entry's size is over the file limit of §13 (200 MB, 10 MB for `project.json`); an entry inflates to more bytes than its stated size or its CRC-32 doesn't match; or the entries total more than 1 GB uncompressed.
+3. Entries that no artwork names are ignored.
 
 ## 5. Operations
 
@@ -222,7 +229,7 @@ Marks are straight segments on trim lines. All items of one sheet are considered
 3. Drop segments shorter than 0.8 mm.
 4. Drop exact duplicates (same four coordinates in the same order after rounding to 0.01 mm), keeping the first. Segments are output in the order they were generated: outer marks, then inner marks.
 
-**Style:** stroke weight `marks.weight` pt, colour `marks.color` (RGB hex). With `marks.outline`, every segment is first drawn in white at 3× the weight, then in the colour.
+**Style:** stroke weight `marks.weight` pt, colour `marks.color` (RGB hex, or `auto`: §9). With `marks.outline`, every segment is first drawn in white at 3× the weight, then in the colour.
 
 ## 9. Rendering the PDF
 
@@ -232,6 +239,7 @@ Marks are straight segments on trim lines. All items of one sheet are considered
 - **Placement** of each item, in item order: let `(bw, bh)` be the item's artwork box before rotation (the placed box with w and h swapped back when rotation = 90) and `(iw, ih)` the natural size. With `cover`, `k = max(bw / iw, bh / ih)`; with `contain`, `k = min(bw / iw, bh / ih)`, and the artwork box is filled white first. The artwork is drawn at `iw·k × ih·k`, centred in the `bw × bh` box. For rotation 90 that box is turned a quarter turn clockwise onto the placed artwork box (the artwork's top edge ends up on the right). Drawing is clipped to the placed artwork box.
 - **Background:** when `sheet.background` is set, the printable area (the sheet inset by `margin`) is filled with it before any artwork is drawn.
 - **Marks** are vector strokes drawn above all artwork, with butt caps, in segment order. With `marks.outline`, all of the sheet's segments are drawn in white at 3× the weight first, then all of them in `marks.color`.
+- **Automatic mark colour** (`marks.color` = `auto`): for each segment, take the average colour of the sheet as drawn before the marks (white paper, the background, the artwork) over the segment's rectangle widened by 1 mm on each side, sampled at 2 or more pixels per mm. With its relative luminance `L` (sRGB, as WCAG defines it), the segment is black when `L > 0.179` and white otherwise. With `marks.outline`, the outline takes the other colour. Artwork an implementation cannot draw to pixels counts as white paper. Near `L = 0.179` implementations may pick differently.
 - **SVG artwork** (normative):
   1. A source is SVG when it is a well-formed XML document in UTF-8 (a byte order mark is allowed; an XML declaration naming another encoding is not) whose root element is `svg` in the namespace `http://www.w3.org/2000/svg`. Compressed SVG (`.svgz`) is not supported. An SVG source larger than 20 MB gets `load_failed`. Entities:
      - General entities declared in the document's internal DTD subset with a literal value are expanded. The external subset and external entities are never loaded.
@@ -265,7 +273,7 @@ repeatcrop --project job.repeatcrop.json [options] -o sheet.pdf
   --bleed 3 [--bleed-around]   --no-rotate   --fit cover|contain
   --copies auto|fill|N
   --marks outer,inner|none   --mark-style item|edge   --mark-offset 2
-  --mark-length 5   --cross-size 6   --mark-weight 0.25   --mark-color '#000'
+  --mark-length 5   --cross-size 6   --mark-weight 0.25   --mark-color '#000'|auto
   --mark-outline          --background '#RRGGBB'|none
   --layout-json          print the Layout as JSON instead of writing a PDF
   --marks-json           print the crop-mark segments as JSON
@@ -289,7 +297,8 @@ repeatcrop presets import FILE [--replace]
 - `--gap X[,Y]`: one value sets both gaps.
 - `--copies auto|fill|N`: a number N means `exact` with `n = N`.
 - `--marks`: a comma list of `outer` and `inner`, or `none`. It replaces the enabled flags; the other mark options only change values.
-- `--mark-color` and `--background`: `#RGB` or `#RRGGBB`, stored as `#RRGGBB`; `--background none` sets `null`.
+- `--mark-color` and `--background`: `#RGB` or `#RRGGBB`, stored as `#RRGGBB`; `--mark-color auto` sets `auto`; `--background none` sets `null`.
+- `--project` reads JSON or a package.
 - `--fit` applies to every artwork.
 - `--size` sets `grid.sizing = fixed` and `grid.w × grid.h`. `--per-sheet N` sets `grid.perSheet = N` and `grid.sizing = fitN`; with `--max WxH`, `fitNMax` with `grid.w × grid.h` = the maximum. `--per-sheet` without `--max` takes `grid.w × grid.h` from the first artwork's natural size: its page size for vector artwork, its pixel size at 300 dpi for raster (`px × 25.4 / 300` mm). `--size` with `--per-sheet` is an error.
 - `--bleed` sets `grid.bleed`, and `grid.bleedModel = around` with `--bleed-around`, else `inside`.
@@ -302,7 +311,7 @@ repeatcrop presets import FILE [--replace]
 
 - Without `--layout-json` or `--marks-json`, `-o FILE` is required and the PDF is written there.
 - `--layout-json` prints the `Layout` and `--marks-json` the marks (`{ "sheets": [ [ [x1, y1, x2, y2], … ], … ] }`, [`schemas/marks.schema.json`](schemas/marks.schema.json)) to stdout as JSON, instead of writing a PDF. Giving both, or either with `-o`, is an error.
-- `--save-project FILE` also writes the effective project. Artwork paths are written relative to FILE's folder; an artwork outside that folder is an error (§13), so save the project next to the artwork or in a folder above it.
+- `--save-project FILE` also writes the effective project. When FILE ends in `.repeatcrop`, it is a package with every artwork embedded. Otherwise it is JSON, with artwork paths written relative to FILE's folder; an artwork outside that folder is an error (§13), so save the project next to the artwork or in a folder above it.
 - Warnings go to stderr, one per line: `warning: CODE` or `warning: CODE (ARTWORK-ID)`. With `--strict`, any warning means nothing is written and the exit code is 1.
 - Exit codes: 0 done, 1 warnings with `--strict`, 2 invalid input or failure (with a message on stderr).
 - Output goes only to the `-o` path, the `--save-project` path or stdout; the CLI never writes anywhere else except the presets store for `presets` commands.
@@ -335,13 +344,16 @@ The [`fixtures/`](fixtures/) folder holds one folder per case:
 
 [`fixtures/svg-natural-size.json`](fixtures/svg-natural-size.json) lists SVG documents with their expected natural size in mm (`null` for `load_failed`); an implementation's inspect must match each within 0.01 mm. [`fixtures/svg-checks.json`](fixtures/svg-checks.json) lists SVG documents with their expected `warnings` (order ignored, `[]` for none) and `imageDpi` (`null` for none), which must match within 0.01.
 
+[`packages/`](packages/) holds project packages (§4), each to be opened or refused as [`packages/cases.json`](packages/cases.json) says; an opened package's artwork bytes must match the listed SHA-256.
+
 An implementation conforms when, for every fixture:
 
 - the number of sheets and items per sheet match, item order included;
 - every item's `artwork`, `rotation` match and `x, y, w, h, bleed` match within 0.01 mm;
 - warnings match by code and artwork, order ignored;
 - marks match as an unordered set of segments, each compared in either direction within 0.01 mm;
-- every case in `svg-natural-size.json` and `svg-checks.json` matches.
+- every case in `svg-natural-size.json` and `svg-checks.json` matches;
+- every package in `packages/` is opened or refused as listed.
 
 Both CLIs expose `--layout-json` and `--marks-json` so the suite can run against them headlessly; the web implementation runs the same fixtures through its core in its test runner.
 
@@ -349,7 +361,7 @@ Both CLIs expose `--layout-json` and `--marks-json` so the suite can run against
 
 All implementations MUST:
 
-- Treat every input file (images, PDFs, SVGs, project files, presets files) as untrusted. Parse with platform decoders or well-maintained libraries; never load external XML entities or DTDs; enforce limits: 200 MB per file and 20 MB per SVG, 50,000 × 50,000 px per image (an SVG's natural size counts in px), 500 pages per PDF, 1,000,000 characters of entity expansion per SVG (§9 step 1).
+- Treat every input file (images, PDFs, SVGs, project files, presets files) as untrusted. Parse with platform decoders or well-maintained libraries; never load external XML entities or DTDs; enforce limits: 200 MB per file and 20 MB per SVG, the package rules of §4, 50,000 × 50,000 px per image (an SVG's natural size counts in px), 500 pages per PDF, 1,000,000 characters of entity expansion per SVG (§9 step 1).
 - Never execute scripts from inputs: SVG `<script>`, `<foreignObject>`, event handlers and external references are ignored (§9); PDF actions and JavaScript are ignored.
 - Never fetch network resources referenced by inputs.
 - Resolve `source.path` relative to the project file and refuse paths that escape its folder (`..`, absolute paths) unless the user opened that file explicitly.

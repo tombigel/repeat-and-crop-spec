@@ -89,6 +89,11 @@ for i, case in enumerate(checks):
     if not ok:
         problems.append(f"fixtures/svg-checks.json: case {i} is malformed")
 
+pk = load(ROOT / "packages" / "cases.json") or {}
+for case in pk.get("cases", []):
+    if not (ROOT / "packages" / case.get("file", "")).exists() or not isinstance(case.get("ok"), bool):
+        problems.append(f"packages/cases.json: bad case {case}")
+
 mode = "full schema validation" if jsonschema else "required-keys check (install jsonschema for full validation)"
 if problems:
     print(f"✗ {len(problems)} problem(s), {mode}:")

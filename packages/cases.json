@@ -1,0 +1,72 @@
+{
+  "artworkSha256": {
+    "a1": "9614fefee0962bc46639cc2dfa65f9f5916191605bb16a25a46e2ad891a28e5c"
+  },
+  "cases": [
+    {
+      "file": "stored.repeatcrop",
+      "ok": true,
+      "why": "project.json and one stored artwork entry"
+    },
+    {
+      "file": "deflated.repeatcrop",
+      "ok": true,
+      "why": "the same, deflated"
+    },
+    {
+      "file": "extra-entries.repeatcrop",
+      "ok": true,
+      "why": "an entry no artwork names is ignored"
+    },
+    {
+      "file": "no-project.repeatcrop",
+      "ok": false,
+      "why": "no project.json"
+    },
+    {
+      "file": "traversal.repeatcrop",
+      "ok": false,
+      "why": "an entry name with a .. segment"
+    },
+    {
+      "file": "absolute.repeatcrop",
+      "ok": false,
+      "why": "an entry name starting with /"
+    },
+    {
+      "file": "backslash.repeatcrop",
+      "ok": false,
+      "why": "an entry name with a backslash"
+    },
+    {
+      "file": "duplicate.repeatcrop",
+      "ok": false,
+      "why": "the same entry name twice"
+    },
+    {
+      "file": "bzip2.repeatcrop",
+      "ok": false,
+      "why": "an unsupported compression method"
+    },
+    {
+      "file": "bad-crc.repeatcrop",
+      "ok": false,
+      "why": "an entry whose CRC-32 doesn't match"
+    },
+    {
+      "file": "size-lie.repeatcrop",
+      "ok": false,
+      "why": "an entry that inflates to more than its stated size"
+    },
+    {
+      "file": "encrypted.repeatcrop",
+      "ok": false,
+      "why": "an encrypted entry"
+    },
+    {
+      "file": "not-a-zip.repeatcrop",
+      "ok": false,
+      "why": "starts like a ZIP but can't be read"
+    }
+  ]
+}
