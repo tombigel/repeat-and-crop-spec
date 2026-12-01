@@ -217,5 +217,29 @@
     "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"100\" height=\"100\"><image href=\"data:image/png,abc\" width=\"10\" height=\"10\"/></svg>",
     "warnings": [],
     "imageDpi": null
+  },
+  {
+    "name": "filter element and property (removed: drawing time)",
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"100\" height=\"100\"><filter id=\"f\"><feGaussianBlur stdDeviation=\"3\"/></filter><rect width=\"10\" height=\"10\" filter=\"url(#f)\"/></svg>",
+    "warnings": [
+      "svg_content_removed"
+    ],
+    "imageDpi": null
+  },
+  {
+    "name": "filter in a style attribute",
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"100\" height=\"100\"><rect width=\"10\" height=\"10\" style=\"filter: blur(2px)\"/></svg>",
+    "warnings": [
+      "svg_content_removed"
+    ],
+    "imageDpi": null
+  },
+  {
+    "name": "image with a data: SVG (removed: only JPEG and PNG)",
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"100\" height=\"100\"><image width=\"10\" height=\"10\" href=\"data:image/svg+xml;base64,PHN2Zy8+\"/></svg>",
+    "warnings": [
+      "svg_content_removed"
+    ],
+    "imageDpi": null
   }
 ]
