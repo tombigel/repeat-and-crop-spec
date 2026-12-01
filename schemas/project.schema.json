@@ -416,7 +416,8 @@
             ]
           }
         }
-      }
+      },
+      "maxItems": 1000
     },
     "manual": {
       "oneOf": [
