@@ -16,6 +16,7 @@ This repo is the **source of truth** for Repeat & Crop (Mac app + CLI in `tombig
 - SVG limits (§9 step 1, §13): 20 MB per SVG, internal entities expanded up to 1,000,000 characters, no parameter/external entities. `inspect` warns about text (`svg_text`) and removed content (`svg_content_removed`) and gives `imageDpi` for embedded JPEG/PNG images (§9 step 8).
 - UX-driven additions (1 Dec 2026): `sheet.background` (fills the printable area, §9), `artwork[].copies` (own count, §7.3), preset favourites (§11, `presets favourite|unfavourite`), CLI `--background`.
 - Project packages (§4): `.repeatcrop` is JSON or a ZIP with `project.json` + `artwork/`; `packages/` holds good and broken packages (`cases.json`). `marks.color` can be `auto` (black or white per mark, §9).
+- Output formats (§9.1, optional for implementations): `pdf-small` (raster artwork scaled down to a dpi) and `png`/`jpeg`/`tiff` (one image per sheet); CLI `--format`, `--dpi`; cases in `formats/cases.json`. Built-in sheet presets carry `group` (paper, photo, large); 20 sheet sizes incl. photo sizes. Apps may star region defaults on first use (§11).
 - Both implementations have a core (sizes, layout, marks) passing every fixture, and render JPEG, PNG, PDF and SVG artwork (§9).
 - Tag `v1.0.0-draft.1` was created locally but never reached GitHub; push it if wanted.
 - The working Google-doc-style draft lives in Claude Docs ("Step & Repeat — Product Spec", renamed inside to Repeat & Crop); SPEC.md here supersedes it.

@@ -1,0 +1,200 @@
+{
+  "images": [
+    {
+      "sheet": "A4 portrait",
+      "w": 210,
+      "h": 297,
+      "dpi": 300,
+      "px": [
+        2480,
+        3508
+      ]
+    },
+    {
+      "sheet": "A4 landscape",
+      "w": 297,
+      "h": 210,
+      "dpi": 72,
+      "px": [
+        842,
+        595
+      ]
+    },
+    {
+      "sheet": "4×6″",
+      "w": 101.6,
+      "h": 152.4,
+      "dpi": 300,
+      "px": [
+        1200,
+        1800
+      ]
+    },
+    {
+      "sheet": "13×19″",
+      "w": 330.2,
+      "h": 482.6,
+      "dpi": 150,
+      "px": [
+        1950,
+        2850
+      ]
+    },
+    {
+      "sheet": "A6",
+      "w": 105,
+      "h": 148,
+      "dpi": 600,
+      "px": [
+        2480,
+        3496
+      ]
+    }
+  ],
+  "pdfSmall": [
+    {
+      "why": "a 3000×2000 photo on 85×55 cards at 150 dpi",
+      "px": [
+        3000,
+        2000
+      ],
+      "boxes": [
+        [
+          85,
+          55
+        ]
+      ],
+      "dpi": 150,
+      "scale": 0.1673,
+      "scaled": true,
+      "result": [
+        502,
+        335
+      ]
+    },
+    {
+      "why": "the same with 3 mm bleed",
+      "px": [
+        3000,
+        2000
+      ],
+      "boxes": [
+        [
+          91,
+          61
+        ]
+      ],
+      "dpi": 150,
+      "scale": 0.1801,
+      "scaled": true,
+      "result": [
+        540,
+        360
+      ]
+    },
+    {
+      "why": "a portrait photo on a portrait box",
+      "px": [
+        2000,
+        3000
+      ],
+      "boxes": [
+        [
+          55,
+          85
+        ]
+      ],
+      "dpi": 150,
+      "scale": 0.1673,
+      "scaled": true,
+      "result": [
+        335,
+        502
+      ]
+    },
+    {
+      "why": "two items, the larger decides",
+      "px": [
+        3000,
+        2000
+      ],
+      "boxes": [
+        [
+          85,
+          55
+        ],
+        [
+          170,
+          110
+        ]
+      ],
+      "dpi": 150,
+      "scale": 0.3346,
+      "scaled": true,
+      "result": [
+        1004,
+        669
+      ]
+    },
+    {
+      "why": "already at the resolution: unchanged",
+      "px": [
+        502,
+        325
+      ],
+      "boxes": [
+        [
+          85,
+          55
+        ]
+      ],
+      "dpi": 150,
+      "scale": 0.9999,
+      "scaled": false,
+      "result": [
+        502,
+        325
+      ]
+    },
+    {
+      "why": "just within 10%: unchanged",
+      "px": [
+        550,
+        356
+      ],
+      "boxes": [
+        [
+          85,
+          55
+        ]
+      ],
+      "dpi": 150,
+      "scale": 0.9127,
+      "scaled": false,
+      "result": [
+        550,
+        356
+      ]
+    },
+    {
+      "why": "a portrait photo covering a landscape box: the height decides",
+      "px": [
+        2000,
+        3000
+      ],
+      "boxes": [
+        [
+          85,
+          55
+        ]
+      ],
+      "dpi": 300,
+      "scale": 0.502,
+      "scaled": true,
+      "result": [
+        1004,
+        1506
+      ]
+    }
+  ]
+}

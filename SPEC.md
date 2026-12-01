@@ -260,6 +260,13 @@ Marks are straight segments on trim lines. All items of one sheet are considered
 - An artwork that was laid out but whose source can no longer be read leaves its artwork boxes empty, and the result carries `load_failed` for it.
 - The PDF MUST NOT contain JavaScript, launch actions, external references or embedded files.
 
+### 9.1 Other output formats
+
+The PDF above (`pdf`) is the print output. An implementation MAY also offer the formats below; when it does, they follow these rules. Each takes a resolution `dpi`, a whole number from 72 to 1200 (default 300).
+
+- **`pdf-small`:** the same render, except that raster artwork (JPEG or PNG) with more pixels than it needs is scaled down first. For one artwork with pixel size `(pw, ph)` (upright after its EXIF orientation), each of its items needs the scale `s = max(bw·d / pw, bh·d / ph)`, where `(bw, bh)` is the item's artwork box (trim + 2·bleed) in the artwork's own orientation (w and h swapped back for rotation 90) and `d = dpi / 25.4` px per mm; the artwork needs the largest `s` over its items. When that is below 1 / 1.1, the image is scaled to `round(pw·s) × round(ph·s)` pixels (upright), encoded as JPEG (as PNG when it has an alpha channel; quality is the implementation's choice), and used instead of the original only when it has fewer bytes. Vector artwork, PDF and SVG artwork, the background and the marks are unchanged. This is the only case where the no-resampling rule does not hold.
+- **`png`, `jpeg`, `tiff`:** one image per sheet, drawn from the `pdf` output at `dpi`: `round(W·dpi / 25.4) × round(H·dpi / 25.4)` pixels for a sheet of `W × H` mm (after orientation), sRGB, on white, with `dpi` recorded in the file. One sheet is written to the file as named; with several, sheet *n* goes to the name with `-n` before the extension (`sheets.png` → `sheets-1.png`, `sheets-2.png`, …).
+
 ## 10. CLI
 
 Both CLIs implement the same grammar. The binary is `repeatcrop`; Homebrew also installs the alias `rnc`.
@@ -275,6 +282,7 @@ repeatcrop --project job.repeatcrop.json [options] -o sheet.pdf
   --marks outer,inner|none   --mark-style item|edge   --mark-offset 2
   --mark-length 5   --cross-size 6   --mark-weight 0.25   --mark-color '#000'|auto
   --mark-outline          --background '#RRGGBB'|none
+  --format pdf|pdf-small|png|jpeg|tiff   --dpi 300
   --layout-json          print the Layout as JSON instead of writing a PDF
   --marks-json           print the crop-mark segments as JSON
   --save-project FILE    write the effective project file
@@ -302,6 +310,7 @@ repeatcrop presets import FILE [--replace]
 - `--fit` applies to every artwork.
 - `--size` sets `grid.sizing = fixed` and `grid.w × grid.h`. `--per-sheet N` sets `grid.perSheet = N` and `grid.sizing = fitN`; with `--max WxH`, `fitNMax` with `grid.w × grid.h` = the maximum. `--per-sheet` without `--max` takes `grid.w × grid.h` from the first artwork's natural size: its page size for vector artwork, its pixel size at 300 dpi for raster (`px × 25.4 / 300` mm). `--size` with `--per-sheet` is an error.
 - `--bleed` sets `grid.bleed`, and `grid.bleedModel = around` with `--bleed-around`, else `inside`.
+- `--format` picks the output (§9.1; default `pdf`). `--dpi` sets its resolution (72–1200, default 300); it is ignored for `pdf`.
 
 **Defaults:** without `--project`, the project starts from these values, then the options apply: A4 portrait, margin 10, gaps 4 × 4, centred; grid `fixed` 85 × 55, `perSheet` 8, bleed 0 `inside`, rotate on; copies `auto`; outer marks on, `item` style, offset 2, length 5; inner marks off, size 6; weight 0.25 pt, `#000000`, no outline; no background; every artwork `cover` with no override and no own copies; `manual` null. With `--project`, the file's values are the start.
 
@@ -309,12 +318,12 @@ repeatcrop presets import FILE [--replace]
 
 **Output**
 
-- Without `--layout-json` or `--marks-json`, `-o FILE` is required and the PDF is written there.
+- Without `--layout-json` or `--marks-json`, `-o FILE` is required and the output is written there in the `--format` (§9.1; images of several sheets go to the numbered names).
 - `--layout-json` prints the `Layout` and `--marks-json` the marks (`{ "sheets": [ [ [x1, y1, x2, y2], … ], … ] }`, [`schemas/marks.schema.json`](schemas/marks.schema.json)) to stdout as JSON, instead of writing a PDF. Giving both, or either with `-o`, is an error.
 - `--save-project FILE` also writes the effective project. When FILE ends in `.repeatcrop`, it is a package with every artwork embedded. Otherwise it is JSON, with artwork paths written relative to FILE's folder; an artwork outside that folder is an error (§13), so save the project next to the artwork or in a folder above it.
 - Warnings go to stderr, one per line: `warning: CODE` or `warning: CODE (ARTWORK-ID)`. With `--strict`, any warning means nothing is written and the exit code is 1.
 - Exit codes: 0 done, 1 warnings with `--strict`, 2 invalid input or failure (with a message on stderr).
-- Output goes only to the `-o` path, the `--save-project` path or stdout; the CLI never writes anywhere else except the presets store for `presets` commands.
+- Output goes only to the `-o` path (or its numbered names for images), the `--save-project` path or stdout; the CLI never writes anywhere else except the presets store for `presets` commands.
 
 **Presets commands:** `list` prints one preset per line, favourites first (in the order they were marked), then built-ins, then user presets, leaving out hidden ones: `NAME<TAB>WxH` in mm, then `<TAB>bleed B` and `<TAB>around` when set, then `<TAB>favourite` for a favourite. `favourite` marks any listed preset name as a favourite (at the end of the favourites); `unfavourite` removes the mark. `add` replaces a user preset of the same name. `delete` removes a user preset; deleting a built-in is an error (hide it instead). `hide` and `show` take any preset name. `export` writes the presets file (user presets and hidden names; §11) to FILE or stdout. `import` merges a presets file (its presets replace user presets of the same name; hidden names are added) or, with `--replace`, replaces the store.
 
@@ -328,6 +337,7 @@ Presets sit **outside the core**. The UI and the CLI turn a preset name into num
 - **Lookup:** case-insensitive; a user preset with a built-in's name wins; hidden presets are left out of lists but still resolve by name.
 - **Operations:** `presets.list`, `presets.resolve`, `presets.save`, `presets.delete`, `presets.hide`, `presets.show`, `presets.favourite`, `presets.unfavourite`, `presets.export`, `presets.import` (merge or replace; merging adds the file's favourites that are not already favourites, at the end).
 - **Storage** is per platform and not specified: Mac preferences, browser storage. Only the file format is shared.
+- **First use:** when the store has no `favourites` entry at all, an app MAY mark a few built-in sheet sizes for the user's region as favourites and save them, so its lists don't start empty. Once `favourites` exists (even empty) it is left alone. The CLI never does this.
 - Sizes accepted: 1 mm to 5000 mm on each side.
 
 ## 12. Conformance
@@ -344,6 +354,8 @@ The [`fixtures/`](fixtures/) folder holds one folder per case:
 
 [`fixtures/svg-natural-size.json`](fixtures/svg-natural-size.json) lists SVG documents with their expected natural size in mm (`null` for `load_failed`); an implementation's inspect must match each within 0.01 mm. [`fixtures/svg-checks.json`](fixtures/svg-checks.json) lists SVG documents with their expected `warnings` (order ignored, `[]` for none) and `imageDpi` (`null` for none), which must match within 0.01.
 
+[`formats/cases.json`](formats/cases.json) lists §9.1 cases: image sizes for a sheet at a dpi, and the `pdf-small` scale for an artwork of pixel size `px` whose items have the artwork boxes `boxes` (in mm, already in the artwork's own orientation); an implementation that offers a format must match its cases (pixel sizes exactly, the scale within 0.001, and whether the image is scaled at all).
+
 [`packages/`](packages/) holds project packages (§4), each to be opened or refused as [`packages/cases.json`](packages/cases.json) says; an opened package's artwork bytes must match the listed SHA-256.
 
 An implementation conforms when, for every fixture:
@@ -353,7 +365,8 @@ An implementation conforms when, for every fixture:
 - warnings match by code and artwork, order ignored;
 - marks match as an unordered set of segments, each compared in either direction within 0.01 mm;
 - every case in `svg-natural-size.json` and `svg-checks.json` matches;
-- every package in `packages/` is opened or refused as listed.
+- every package in `packages/` is opened or refused as listed;
+- every case in `formats/cases.json` matches, for the formats it offers.
 
 Both CLIs expose `--layout-json` and `--marks-json` so the suite can run against them headlessly; the web implementation runs the same fixtures through its core in its test runner.
 
