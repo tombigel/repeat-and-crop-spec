@@ -70,7 +70,7 @@ File extension: `.repeatcrop.json`. JSON Schema: [`schemas/project.schema.json`]
 {
   "apiVersion": "1.0",
   "sheet":   { "size": { "w": 210, "h": 297, "preset": "A4" },
-               "orientation": "portrait", "margin": 10 },
+               "orientation": "portrait", "margin": 10, "background": null },
   "spacing": { "gapX": 4, "gapY": 4, "center": true },
   "grid":    { "sizing": "fixed", "w": 85, "h": 55, "preset": null, "perSheet": 8,
                "bleed": 0, "bleedModel": "inside", "rotate": true },
@@ -80,7 +80,7 @@ File extension: `.repeatcrop.json`. JSON Schema: [`schemas/project.schema.json`]
                "weight": 0.25, "color": "#000000", "outline": false },
   "artwork": [
     { "id": "a1", "name": "Card", "source": { "path": "card.pdf", "page": 1 },
-      "fit": "cover", "override": null }
+      "fit": "cover", "override": null, "copies": null }
   ],
   "manual": null
 }
@@ -90,10 +90,12 @@ Field rules:
 
 - `sheet.size`: always numbers. `preset` is an optional label recording which preset filled the numbers in. The core ignores it (see §11).
 - `sheet.orientation`: `portrait` uses W = min(w, h), H = max(w, h); `landscape` uses W = max, H = min.
+- `sheet.background`: `null` (or absent), or a colour `#RRGGBB` that fills the printable area under the artwork (§9), so gaps and the space around the items match artwork with solid edges.
 - `grid.sizing`: `fixed` | `fitN` | `fitNMax` (see §6). `grid.preset` is a label, like `sheet.size.preset`.
 - `copies.mode`: `auto` | `fill` | `exact` (see §7.3). `copies.n` is used by `exact`.
 - `artwork[].source`: `{ "path", "page"? }` relative to the project file, or `{ "data": base64, "type": MIME }` for a self-contained file. `page` is 1-based and only for PDF.
 - `artwork[].fit`: `cover` (fills the artwork box, crops the image edges) or `contain` (whole image visible, centred, white elsewhere).
+- `artwork[].copies`: `null` (or absent), or a number ≥ 0: this artwork's own number of copies, used instead of `copies.mode` for it (§7.3). It applies only to an artwork without an override; an override has `qty`.
 - `artwork[].override`: `null` to use the grid, or an object with all grid fields plus `qty` to size this artwork alone. For `fixed`, `qty` is the number of copies (0 = fill the rest of the sheet); for `fitN`/`fitNMax`, `perSheet` applies and `qty` is ignored.
 - `manual`: `null` for auto layout, or `{ "sheets": n, "items": [ { "artwork", "sheet", "x", "y", "rotation" } ] }` with x, y = trim top-left on the sheet in mm and rotation 0 or 90. When `manual` is set, `layout` runs §6 and the §7.1 size check (with their warnings), then returns the items in the given order with the resolved trim size and bleed, instead of running §7.2–§7.4: no centring, no margin offset. Items of a skipped artwork are left out. The layout has exactly `sheets` sheets.
 
@@ -190,8 +192,8 @@ An artwork with an override in a fit mode starts on a new sheet when the current
 | `fill` | `fill` | 1 |
 | `exact` | `exact` | `max(0, n)` |
 
-1. **First pass:** for each artwork in placement order, call `place(a, true)` k times: k from the table for shared artworks; for overrides, `perSheet` in fit modes, else `qty` (0 counts as 1).
-2. **Fill pass:** `fillers` = shared artworks when the effective mode is `fill`, plus overrides with `fixed` sizing and `qty = 0`, in placement order, leaving out skipped artworks. Cycle through `fillers` (a, b, c, a, b…) calling `place(f, false)`. When it returns false, remove `f` from `fillers` and go on with the artwork after it. Stop when `fillers` is empty.
+1. **First pass:** for each artwork in placement order, call `place(a, true)` k times: for shared artworks, their `copies` when set, else k from the table; for overrides, `perSheet` in fit modes, else `qty` (0 counts as 1).
+2. **Fill pass:** `fillers` = shared artworks without their own `copies` when the effective mode is `fill`, plus overrides with `fixed` sizing and `qty = 0`, in placement order, leaving out skipped artworks. Cycle through `fillers` (a, b, c, a, b…) calling `place(f, false)`. When it returns false, remove `f` from `fillers` and go on with the artwork after it. Stop when `fillers` is empty.
 3. A layout never holds more than 5,000 items in total.
 
 ### 7.4 Centering
@@ -228,6 +230,7 @@ Marks are straight segments on trim lines. All items of one sheet are considered
 - **No resampling:** JPEG data is embedded byte for byte (CMYK kept); PNG is embedded losslessly; PDF pages are placed as vector form XObjects; SVG is drawn as vector paths where the platform allows, otherwise rasterised as described under *SVG artwork*.
 - **Natural size** of an artwork: its pixel size for raster artwork, upright after its EXIF orientation; for PDF artwork, the page's CropBox (MediaBox when it has none) after its `/Rotate`; for SVG artwork, as defined under *SVG artwork*. Raster artwork is drawn upright as its EXIF orientation says; PDF artwork shows the CropBox region only.
 - **Placement** of each item, in item order: let `(bw, bh)` be the item's artwork box before rotation (the placed box with w and h swapped back when rotation = 90) and `(iw, ih)` the natural size. With `cover`, `k = max(bw / iw, bh / ih)`; with `contain`, `k = min(bw / iw, bh / ih)`, and the artwork box is filled white first. The artwork is drawn at `iw·k × ih·k`, centred in the `bw × bh` box. For rotation 90 that box is turned a quarter turn clockwise onto the placed artwork box (the artwork's top edge ends up on the right). Drawing is clipped to the placed artwork box.
+- **Background:** when `sheet.background` is set, the printable area (the sheet inset by `margin`) is filled with it before any artwork is drawn.
 - **Marks** are vector strokes drawn above all artwork, with butt caps, in segment order. With `marks.outline`, all of the sheet's segments are drawn in white at 3× the weight first, then all of them in `marks.color`.
 - **SVG artwork** (normative):
   1. A source is SVG when it is a well-formed XML document in UTF-8 (a byte order mark is allowed; an XML declaration naming another encoding is not) whose root element is `svg` in the namespace `http://www.w3.org/2000/svg`. Compressed SVG (`.svgz`) is not supported. An SVG source larger than 20 MB gets `load_failed`. Entities:
@@ -263,7 +266,7 @@ repeatcrop --project job.repeatcrop.json [options] -o sheet.pdf
   --copies auto|fill|N
   --marks outer,inner|none   --mark-style item|edge   --mark-offset 2
   --mark-length 5   --cross-size 6   --mark-weight 0.25   --mark-color '#000'
-  --mark-outline
+  --mark-outline          --background '#RRGGBB'|none
   --layout-json          print the Layout as JSON instead of writing a PDF
   --marks-json           print the crop-mark segments as JSON
   --save-project FILE    write the effective project file
@@ -275,6 +278,7 @@ repeatcrop presets add sheet "My card stock" 230x330
 repeatcrop presets add artwork "Round sticker 60" 60x60 [--bleed 2] [--bleed-around]
 repeatcrop presets delete sheet|artwork NAME
 repeatcrop presets hide|show sheet|artwork NAME
+repeatcrop presets favourite|unfavourite sheet|artwork NAME
 repeatcrop presets export [FILE]
 repeatcrop presets import FILE [--replace]
 ```
@@ -285,12 +289,12 @@ repeatcrop presets import FILE [--replace]
 - `--gap X[,Y]`: one value sets both gaps.
 - `--copies auto|fill|N`: a number N means `exact` with `n = N`.
 - `--marks`: a comma list of `outer` and `inner`, or `none`. It replaces the enabled flags; the other mark options only change values.
-- `--mark-color`: `#RGB` or `#RRGGBB`, stored as `#RRGGBB`.
+- `--mark-color` and `--background`: `#RGB` or `#RRGGBB`, stored as `#RRGGBB`; `--background none` sets `null`.
 - `--fit` applies to every artwork.
 - `--size` sets `grid.sizing = fixed` and `grid.w × grid.h`. `--per-sheet N` sets `grid.perSheet = N` and `grid.sizing = fitN`; with `--max WxH`, `fitNMax` with `grid.w × grid.h` = the maximum. `--per-sheet` without `--max` takes `grid.w × grid.h` from the first artwork's natural size: its page size for vector artwork, its pixel size at 300 dpi for raster (`px × 25.4 / 300` mm). `--size` with `--per-sheet` is an error.
 - `--bleed` sets `grid.bleed`, and `grid.bleedModel = around` with `--bleed-around`, else `inside`.
 
-**Defaults:** without `--project`, the project starts from these values, then the options apply: A4 portrait, margin 10, gaps 4 × 4, centred; grid `fixed` 85 × 55, `perSheet` 8, bleed 0 `inside`, rotate on; copies `auto`; outer marks on, `item` style, offset 2, length 5; inner marks off, size 6; weight 0.25 pt, `#000000`, no outline; every artwork `cover` with no override; `manual` null. With `--project`, the file's values are the start.
+**Defaults:** without `--project`, the project starts from these values, then the options apply: A4 portrait, margin 10, gaps 4 × 4, centred; grid `fixed` 85 × 55, `perSheet` 8, bleed 0 `inside`, rotate on; copies `auto`; outer marks on, `item` style, offset 2, length 5; inner marks off, size 6; weight 0.25 pt, `#000000`, no outline; no background; every artwork `cover` with no override and no own copies; `manual` null. With `--project`, the file's values are the start.
 
 **Artwork:** `ART...` are image or PDF files, given in order, with ids `a1`, `a2`… and the file name as `name`. With `--project`, `ART...` is an error. PDF artwork uses page 1. Each file is inspected (§5) before layout; a file that cannot be read gets `load_failed`.
 
@@ -303,16 +307,17 @@ repeatcrop presets import FILE [--replace]
 - Exit codes: 0 done, 1 warnings with `--strict`, 2 invalid input or failure (with a message on stderr).
 - Output goes only to the `-o` path, the `--save-project` path or stdout; the CLI never writes anywhere else except the presets store for `presets` commands.
 
-**Presets commands:** `list` prints one preset per line, built-ins first, then user presets, leaving out hidden ones: `NAME<TAB>WxH` in mm, then `<TAB>bleed B` and `<TAB>around` when set. `add` replaces a user preset of the same name. `delete` removes a user preset; deleting a built-in is an error (hide it instead). `hide` and `show` take any preset name. `export` writes the presets file (user presets and hidden names; §11) to FILE or stdout. `import` merges a presets file (its presets replace user presets of the same name; hidden names are added) or, with `--replace`, replaces the store.
+**Presets commands:** `list` prints one preset per line, favourites first (in the order they were marked), then built-ins, then user presets, leaving out hidden ones: `NAME<TAB>WxH` in mm, then `<TAB>bleed B` and `<TAB>around` when set, then `<TAB>favourite` for a favourite. `favourite` marks any listed preset name as a favourite (at the end of the favourites); `unfavourite` removes the mark. `add` replaces a user preset of the same name. `delete` removes a user preset; deleting a built-in is an error (hide it instead). `hide` and `show` take any preset name. `export` writes the presets file (user presets and hidden names; §11) to FILE or stdout. `import` merges a presets file (its presets replace user presets of the same name; hidden names are added) or, with `--replace`, replaces the store.
 
 ## 11. Presets module
 
 Presets sit **outside the core**. The UI and the CLI turn a preset name into numbers before calling the core; the project stores the numbers and keeps the name only as the `preset` label. The core never sees a preset name, so the same project file gives the same PDF on any machine.
 
-- **Presets file** ([`schemas/presets.schema.json`](schemas/presets.schema.json)): user sheet presets, user artwork presets (optionally with bleed and bleed model), and hidden built-ins.
+- **Presets file** ([`schemas/presets.schema.json`](schemas/presets.schema.json)): user sheet presets, user artwork presets (optionally with bleed and bleed model), hidden built-ins, and favourites.
+- **Favourites:** names of sheet and artwork presets, built-in or user, in the order the user marked them. Lists show favourites first, in that order; a hidden preset is not listed even when it is a favourite. Deleting a user preset removes it from the favourites.
 - **Built-in presets:** [`presets/builtin.json`](presets/builtin.json). Every implementation offers exactly this list.
 - **Lookup:** case-insensitive; a user preset with a built-in's name wins; hidden presets are left out of lists but still resolve by name.
-- **Operations:** `presets.list`, `presets.resolve`, `presets.save`, `presets.delete`, `presets.hide`, `presets.show`, `presets.export`, `presets.import` (merge or replace).
+- **Operations:** `presets.list`, `presets.resolve`, `presets.save`, `presets.delete`, `presets.hide`, `presets.show`, `presets.favourite`, `presets.unfavourite`, `presets.export`, `presets.import` (merge or replace; merging adds the file's favourites that are not already favourites, at the end).
 - **Storage** is per platform and not specified: Mac preferences, browser storage. Only the file format is shared.
 - Sizes accepted: 1 mm to 5000 mm on each side.
 

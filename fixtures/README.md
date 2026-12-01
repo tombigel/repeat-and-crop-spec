@@ -12,6 +12,7 @@ One folder per case. See SPEC.md §12 for the file list and the pass rules.
 | `006-edge-and-inner-marks` | `edge` marks with offset 0, inner marks, duplicate removal |
 | `007-warnings` | every layout warning code, skip order, `auto` with two shared artworks |
 | `008-svg-warnings-and-dpi` | SVG warnings from `ArtworkInfo`, effective dpi of SVG with embedded images, `cover` vs `contain` dpi |
+| `009-copies-per-artwork` | `artwork[].copies`: own counts in the first pass, left out of the fill pass |
 
 `svg-natural-size.json` is not a folder: it lists SVG documents and the natural size (§9, *SVG artwork*) each must get, in mm rounded to 0.001, or `null` when the document gets `load_failed`. Values follow from 1 px = 25.4/96 mm, 1 pt = 25.4/72 mm and 1 pc = 25.4/6 mm; for example `viewBox="0 0 200 100"` alone is 200 × 100 px = 52.917 × 26.458 mm, and `width="300"` with that viewBox is 300 × 150 px = 79.375 × 39.688 mm.
 
