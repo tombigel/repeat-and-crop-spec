@@ -64,6 +64,11 @@
                 }
               }
             }
+          },
+          "group": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Index of the sheet's page group (§7.6), only with page groups."
           }
         }
       }

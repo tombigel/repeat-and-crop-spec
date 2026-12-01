@@ -469,6 +469,129 @@
           }
         }
       ]
+    },
+    "pageGroups": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "array",
+          "maxItems": 100,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "grid",
+              "copies",
+              "artwork"
+            ],
+            "properties": {
+              "name": {
+                "type": "string",
+                "maxLength": 80
+              },
+              "grid": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "sizing",
+                  "w",
+                  "h",
+                  "perSheet",
+                  "bleed",
+                  "bleedModel",
+                  "rotate"
+                ],
+                "properties": {
+                  "sizing": {
+                    "enum": [
+                      "fixed",
+                      "fitN",
+                      "fitNMax"
+                    ]
+                  },
+                  "w": {
+                    "type": "number",
+                    "exclusiveMinimum": 0,
+                    "maximum": 5000
+                  },
+                  "h": {
+                    "type": "number",
+                    "exclusiveMinimum": 0,
+                    "maximum": 5000
+                  },
+                  "preset": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "description": "Label only; the core ignores it."
+                  },
+                  "perSheet": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "bleed": {
+                    "type": "number",
+                    "minimum": 0
+                  },
+                  "bleedModel": {
+                    "enum": [
+                      "inside",
+                      "around"
+                    ]
+                  },
+                  "rotate": {
+                    "type": "boolean"
+                  },
+                  "bleedProportional": {
+                    "type": "boolean",
+                    "description": "Keep the size's proportions: bleed per axis (§6). Absent means false."
+                  }
+                }
+              },
+              "copies": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "mode",
+                  "n"
+                ],
+                "properties": {
+                  "mode": {
+                    "enum": [
+                      "auto",
+                      "fill",
+                      "exact"
+                    ]
+                  },
+                  "n": {
+                    "type": "integer",
+                    "minimum": 0
+                  }
+                }
+              },
+              "artwork": {
+                "oneOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    "pageGroupsByArtwork": {
+      "type": "boolean"
     }
   }
 }

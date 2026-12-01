@@ -100,6 +100,8 @@ Field rules:
 - `artwork[].copies`: `null` (or absent), or a number ≥ 0: this artwork's own number of copies, used instead of `copies.mode` for it (§7.3). It applies only to an artwork without an override; an override has `qty`.
 - `artwork[].override`: `null` to use the grid, or an object with all grid fields plus `qty` to size this artwork alone. For `fixed`, `qty` is the number of copies (0 = fill the rest of the sheet); for `fitN`/`fitNMax`, `perSheet` applies and `qty` is ignored.
 - `marks.color`: `#RRGGBB`, or `auto`: each mark black or white, whichever stands out more from what is under it (§9).
+- `pageGroups`: `null` (or absent, or empty) for one layout, or a list of *page groups* (§7.6), each `{ "name"?, "grid", "copies", "artwork" }`: `grid` and `copies` as above, `artwork` a list of artwork ids or `null` for every artwork. Each group is laid out on pages of its own, after the previous group's. `name` is a label. With page groups, the project's own `grid` and `copies`, and every artwork's `override` and `copies`, are not used by `layout`; `manual` must be `null`.
+- `pageGroupsByArtwork`: optional `true` when an app keeps one page group per artwork, adding and removing groups as artwork is added and removed. A hint for apps; `layout` ignores it.
 - `manual`: `null` for auto layout, or `{ "sheets": n, "items": [ { "artwork", "sheet", "x", "y", "rotation" } ] }` with x, y = trim top-left on the sheet in mm and rotation 0 or 90. When `manual` is set, `layout` runs §6 and the §7.1 size check (with their warnings), then returns the items in the given order with the resolved trim size and bleed, instead of running §7.2–§7.4: no centring, no margin offset. Items of a skipped artwork are left out. The layout has exactly `sheets` sheets.
 
 **Project packages** (normative):
@@ -114,7 +116,7 @@ All operations are pure and deterministic.
 
 | Operation | Input | Output |
 | --- | --- | --- |
-| `validate` | project | list of errors: schema violations, unknown artwork ids in `manual`, non-positive sizes, unsupported `apiVersion` |
+| `validate` | project | list of errors: schema violations, unknown artwork ids in `manual` or `pageGroups`, `manual` together with page groups, non-positive sizes, unsupported `apiVersion` |
 | `inspect` | artwork source | `ArtworkInfo`: `{ id, kind: "raster" \| "vector", pixelWidth?, pixelHeight?, pageWidth?, pageHeight?, imageDpi?, warnings? }`: JPEG and PNG are `raster` with their pixel size, PDF and SVG are `vector` with their natural size (§9) in mm as the page size; for SVG, `imageDpi` and `warnings` as §9 *SVG artwork* step 8 says |
 | `resolve` | project + ArtworkInfo[] | per artwork: artwork box, trim box, bleed, rotate allowed, effective dpi (§6) |
 | `layout` | project + ArtworkInfo[] | `Layout` ([`schemas/layout.schema.json`](schemas/layout.schema.json)) |
@@ -215,7 +217,11 @@ When `spacing.center` is true, each sheet's items are shifted together so the bo
 
 ### 7.5 Output
 
-`Layout = { sheets: [ { items: [ { artwork, x, y, w, h, bleed, bleedY?, rotation } ] } ], warnings }` where `w, h` are the trim size as placed on the sheet (already swapped when rotation = 90), `bleed` is the bleed on the left and right edges as placed, and `bleedY` the bleed on the top and bottom as placed. `bleedY` is given only when it differs from `bleed` by more than 0.0005 mm; when absent it equals `bleed`. The artwork box of an item is its trim widened by `bleed` on the left and right and `bleedY` on the top and bottom. The number of sheets is the highest sheet index used + 1 (at least 1).
+`Layout = { sheets: [ { group?, items: [ { artwork, x, y, w, h, bleed, bleedY?, rotation } ] } ], warnings }` where `w, h` are the trim size as placed on the sheet (already swapped when rotation = 90), `bleed` is the bleed on the left and right edges as placed, and `bleedY` the bleed on the top and bottom as placed. `bleedY` is given only when it differs from `bleed` by more than 0.0005 mm; when absent it equals `bleed`. The artwork box of an item is its trim widened by `bleed` on the left and right and `bleedY` on the top and bottom. The number of sheets is the highest sheet index used + 1 (at least 1). `group` is the index of the sheet's page group (§7.6), given only when the project has page groups.
+
+### 7.6 Page groups
+
+When `pageGroups` has groups, `layout` runs once per group, in order, as if the project had the group's `grid` and `copies`, only the group's artwork (in the project's artwork order; `null` = all), no overrides, no own `copies`, and no page groups. The layout is the groups' sheets one after another; a group that places no item adds no sheet, and the layout has at least one sheet. Each sheet records the index of its group (`group`, §7.5). Warnings of all groups are merged, each code and artwork once, in the order first given. The 5,000-item limit counts the whole layout: a group places items only while the total is under it.
 
 ## 8. Crop marks (normative)
 
@@ -368,6 +374,7 @@ An implementation conforms when, for every fixture:
 
 - the number of sheets and items per sheet match, item order included;
 - every item's `artwork`, `rotation` match and `x, y, w, h, bleed, bleedY` match within 0.01 mm (an absent `bleedY` counts as `bleed`);
+- every sheet's `group` matches (both absent, or equal);
 - warnings match by code and artwork, order ignored;
 - marks match as an unordered set of segments, each compared in either direction within 0.01 mm;
 - every case in `svg-natural-size.json` and `svg-checks.json` matches;

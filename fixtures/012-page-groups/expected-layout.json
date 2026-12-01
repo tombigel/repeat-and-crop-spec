@@ -1,0 +1,186 @@
+{
+  "sheets": [
+    {
+      "group": 0,
+      "items": [
+        {
+          "artwork": "a1",
+          "x": 18,
+          "y": 91.5,
+          "w": 85,
+          "h": 55,
+          "bleed": 0,
+          "rotation": 0
+        },
+        {
+          "artwork": "a1",
+          "x": 107,
+          "y": 91.5,
+          "w": 85,
+          "h": 55,
+          "bleed": 0,
+          "rotation": 0
+        },
+        {
+          "artwork": "a2",
+          "x": 18,
+          "y": 150.5,
+          "w": 85,
+          "h": 55,
+          "bleed": 0,
+          "rotation": 0
+        },
+        {
+          "artwork": "a2",
+          "x": 107,
+          "y": 150.5,
+          "w": 85,
+          "h": 55,
+          "bleed": 0,
+          "rotation": 0
+        }
+      ]
+    },
+    {
+      "group": 1,
+      "items": [
+        {
+          "artwork": "a2",
+          "x": 26,
+          "y": 15.5,
+          "w": 50,
+          "h": 50,
+          "bleed": 0,
+          "rotation": 0
+        },
+        {
+          "artwork": "a2",
+          "x": 80,
+          "y": 15.5,
+          "w": 50,
+          "h": 50,
+          "bleed": 0,
+          "rotation": 0
+        },
+        {
+          "artwork": "a2",
+          "x": 134,
+          "y": 15.5,
+          "w": 50,
+          "h": 50,
+          "bleed": 0,
+          "rotation": 0
+        },
+        {
+          "artwork": "a2",
+          "x": 26,
+          "y": 69.5,
+          "w": 50,
+          "h": 50,
+          "bleed": 0,
+          "rotation": 0
+        },
+        {
+          "artwork": "a2",
+          "x": 80,
+          "y": 69.5,
+          "w": 50,
+          "h": 50,
+          "bleed": 0,
+          "rotation": 0
+        },
+        {
+          "artwork": "a2",
+          "x": 134,
+          "y": 69.5,
+          "w": 50,
+          "h": 50,
+          "bleed": 0,
+          "rotation": 0
+        },
+        {
+          "artwork": "a2",
+          "x": 26,
+          "y": 123.5,
+          "w": 50,
+          "h": 50,
+          "bleed": 0,
+          "rotation": 0
+        },
+        {
+          "artwork": "a2",
+          "x": 80,
+          "y": 123.5,
+          "w": 50,
+          "h": 50,
+          "bleed": 0,
+          "rotation": 0
+        },
+        {
+          "artwork": "a2",
+          "x": 134,
+          "y": 123.5,
+          "w": 50,
+          "h": 50,
+          "bleed": 0,
+          "rotation": 0
+        },
+        {
+          "artwork": "a2",
+          "x": 26,
+          "y": 177.5,
+          "w": 50,
+          "h": 50,
+          "bleed": 0,
+          "rotation": 0
+        },
+        {
+          "artwork": "a2",
+          "x": 80,
+          "y": 177.5,
+          "w": 50,
+          "h": 50,
+          "bleed": 0,
+          "rotation": 0
+        },
+        {
+          "artwork": "a2",
+          "x": 134,
+          "y": 177.5,
+          "w": 50,
+          "h": 50,
+          "bleed": 0,
+          "rotation": 0
+        },
+        {
+          "artwork": "a2",
+          "x": 26,
+          "y": 231.5,
+          "w": 50,
+          "h": 50,
+          "bleed": 0,
+          "rotation": 0
+        },
+        {
+          "artwork": "a2",
+          "x": 80,
+          "y": 231.5,
+          "w": 50,
+          "h": 50,
+          "bleed": 0,
+          "rotation": 0
+        },
+        {
+          "artwork": "a2",
+          "x": 134,
+          "y": 231.5,
+          "w": 50,
+          "h": 50,
+          "bleed": 0,
+          "rotation": 0
+        }
+      ]
+    }
+  ],
+  "warnings": []
+}
