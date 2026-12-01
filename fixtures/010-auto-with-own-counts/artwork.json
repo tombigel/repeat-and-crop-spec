@@ -1,0 +1,14 @@
+[
+  {
+    "id": "a1",
+    "kind": "vector",
+    "pageWidth": 85,
+    "pageHeight": 55
+  },
+  {
+    "id": "a3",
+    "kind": "vector",
+    "pageWidth": 85,
+    "pageHeight": 55
+  }
+]

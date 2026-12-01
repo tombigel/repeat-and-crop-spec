@@ -1,0 +1,81 @@
+{
+  "sheets": [
+    {
+      "items": [
+        {
+          "artwork": "a1",
+          "x": 18,
+          "y": 32.5,
+          "w": 85,
+          "h": 55,
+          "bleed": 0,
+          "rotation": 0
+        },
+        {
+          "artwork": "a1",
+          "x": 107,
+          "y": 32.5,
+          "w": 85,
+          "h": 55,
+          "bleed": 0,
+          "rotation": 0
+        },
+        {
+          "artwork": "a1",
+          "x": 18,
+          "y": 91.5,
+          "w": 85,
+          "h": 55,
+          "bleed": 0,
+          "rotation": 0
+        },
+        {
+          "artwork": "a1",
+          "x": 107,
+          "y": 91.5,
+          "w": 85,
+          "h": 55,
+          "bleed": 0,
+          "rotation": 0
+        },
+        {
+          "artwork": "a1",
+          "x": 18,
+          "y": 150.5,
+          "w": 85,
+          "h": 55,
+          "bleed": 0,
+          "rotation": 0
+        },
+        {
+          "artwork": "a3",
+          "x": 107,
+          "y": 150.5,
+          "w": 85,
+          "h": 55,
+          "bleed": 0,
+          "rotation": 0
+        },
+        {
+          "artwork": "a3",
+          "x": 18,
+          "y": 209.5,
+          "w": 85,
+          "h": 55,
+          "bleed": 0,
+          "rotation": 0
+        },
+        {
+          "artwork": "a3",
+          "x": 107,
+          "y": 209.5,
+          "w": 85,
+          "h": 55,
+          "bleed": 0,
+          "rotation": 0
+        }
+      ]
+    }
+  ],
+  "warnings": []
+}

@@ -184,7 +184,7 @@ An artwork with an override in a fit mode starts on a new sheet when the current
 
 ### 7.3 Copies
 
-`sharedCount` = number of artworks without an override.
+`sharedCount` = number of artworks without an override and without their own `copies`. So with `auto`, one artwork left without a count fills the sheet around artworks that have one.
 
 | `copies.mode` | Effective mode | Copies per shared artwork in the first pass |
 | --- | --- | --- |
