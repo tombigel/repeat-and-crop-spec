@@ -71,6 +71,14 @@ for fx in fixtures:
         if ids - have - failed:
             problems.append(f"fixtures/{name}: artwork.json lacks {sorted(ids - have - failed)}")
 
+svg_cases = load(ROOT / "fixtures" / "svg-natural-size.json") or []
+for i, case in enumerate(svg_cases):
+    size = case.get("size")
+    ok = isinstance(case.get("name"), str) and isinstance(case.get("svg"), str) and (
+        size is None or (isinstance(size, list) and len(size) == 2 and all(isinstance(v, (int, float)) and v > 0 for v in size)))
+    if not ok:
+        problems.append(f"fixtures/svg-natural-size.json: case {i} is malformed")
+
 mode = "full schema validation" if jsonschema else "required-keys check (install jsonschema for full validation)"
 if problems:
     print(f"✗ {len(problems)} problem(s), {mode}:")

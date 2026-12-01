@@ -1,0 +1,167 @@
+[
+  {
+    "name": "absolute mm",
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"85mm\" height=\"55mm\"/>",
+    "size": [
+      85,
+      55
+    ]
+  },
+  {
+    "name": "viewBox only, as px",
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 200 100\"/>",
+    "size": [
+      52.917,
+      26.458
+    ]
+  },
+  {
+    "name": "percentages count as absent",
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"100%\" height=\"100%\" viewBox=\"0 0 200 100\"/>",
+    "size": [
+      52.917,
+      26.458
+    ]
+  },
+  {
+    "name": "width only, height from viewBox ratio",
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"300\" viewBox=\"0 0 200 100\"/>",
+    "size": [
+      79.375,
+      39.688
+    ]
+  },
+  {
+    "name": "height only, width from viewBox ratio",
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" height=\"2in\" viewBox=\"0 0 200 100\"/>",
+    "size": [
+      101.6,
+      50.8
+    ]
+  },
+  {
+    "name": "pt and cm",
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"72pt\" height=\"1cm\"/>",
+    "size": [
+      25.4,
+      10
+    ]
+  },
+  {
+    "name": "pc, and whitespace trimmed",
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"3pc\" height=\" 12.5 \"/>",
+    "size": [
+      12.7,
+      3.307
+    ]
+  },
+  {
+    "name": "units ignore case",
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"1IN\" height=\"2Mm\"/>",
+    "size": [
+      25.4,
+      2
+    ]
+  },
+  {
+    "name": "exponent and leading-dot fraction",
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"1e2px\" height=\"+.5in\"/>",
+    "size": [
+      26.458,
+      12.7
+    ]
+  },
+  {
+    "name": "viewBox with commas",
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0,0, 400 ,300\"/>",
+    "size": [
+      105.833,
+      79.375
+    ]
+  },
+  {
+    "name": "negative width counts as absent",
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"-5mm\" height=\"10mm\" viewBox=\"0 0 10 20\"/>",
+    "size": [
+      5,
+      10
+    ]
+  },
+  {
+    "name": "bad viewBox ignored when both lengths are given",
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"1in\" height=\"1in\" viewBox=\"0 0 100\"/>",
+    "size": [
+      25.4,
+      25.4
+    ]
+  },
+  {
+    "name": "prolog: BOM, XML declaration, comment, doctype",
+    "svg": "﻿<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<!-- made by hand -->\n<!DOCTYPE svg PUBLIC \"-//W3C//DTD SVG 1.1//EN\" \"http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd\">\n<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"2cm\" height=\"1cm\"><rect width=\"10\" height=\"10\"/></svg>",
+    "size": [
+      20,
+      10
+    ]
+  },
+  {
+    "name": "namespace prefix",
+    "svg": "<s:svg xmlns:s=\"http://www.w3.org/2000/svg\" width=\"1in\" height=\"1in\"/>",
+    "size": [
+      25.4,
+      25.4
+    ]
+  },
+  {
+    "name": "largest allowed: 50,000 px",
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"50000\" height=\"10\"/>",
+    "size": [
+      13229.167,
+      2.646
+    ]
+  },
+  {
+    "name": "em width and no viewBox: no size",
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"10em\" height=\"20px\"/>",
+    "size": null
+  },
+  {
+    "name": "no size at all",
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\"/>",
+    "size": null
+  },
+  {
+    "name": "zero-width viewBox",
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 0 100\"/>",
+    "size": null
+  },
+  {
+    "name": "space between number and unit",
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"10 mm\" height=\"10mm\"/>",
+    "size": null
+  },
+  {
+    "name": "over 50,000 px",
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"50001\" height=\"10\"/>",
+    "size": null
+  },
+  {
+    "name": "no SVG namespace",
+    "svg": "<svg width=\"10mm\" height=\"10mm\"/>",
+    "size": null
+  },
+  {
+    "name": "root is not svg",
+    "svg": "<html xmlns=\"http://www.w3.org/1999/xhtml\" width=\"10mm\" height=\"10mm\"/>",
+    "size": null
+  },
+  {
+    "name": "not well-formed",
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"1in\" height=\"1in\"><g></svg>",
+    "size": null
+  },
+  {
+    "name": "another encoding declared",
+    "svg": "<?xml version=\"1.0\" encoding=\"ISO-8859-1\"?><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"1in\" height=\"1in\"/>",
+    "size": null
+  }
+]

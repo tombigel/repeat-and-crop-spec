@@ -104,7 +104,7 @@ All operations are pure and deterministic.
 | Operation | Input | Output |
 | --- | --- | --- |
 | `validate` | project | list of errors: schema violations, unknown artwork ids in `manual`, non-positive sizes, unsupported `apiVersion` |
-| `inspect` | artwork source | `ArtworkInfo`: `{ id, kind: "raster" \| "vector", pixelWidth?, pixelHeight?, pageWidth?, pageHeight? }` (page sizes in mm) |
+| `inspect` | artwork source | `ArtworkInfo`: `{ id, kind: "raster" \| "vector", pixelWidth?, pixelHeight?, pageWidth?, pageHeight? }`: JPEG and PNG are `raster` with their pixel size, PDF and SVG are `vector` with their natural size (§9) in mm as the page size |
 | `resolve` | project + ArtworkInfo[] | per artwork: artwork box, trim box, bleed, rotate allowed, effective dpi (§6) |
 | `layout` | project + ArtworkInfo[] | `Layout` ([`schemas/layout.schema.json`](schemas/layout.schema.json)) |
 | `marks` | project + Layout | per sheet: list of segments `[x1, y1, x2, y2]` |
@@ -219,10 +219,18 @@ Marks are straight segments on trim lines. All items of one sheet are considered
 ## 9. Rendering the PDF
 
 - One page per sheet, in order; the MediaBox equals the sheet size exactly (W × H after orientation, converted to points: `pt = mm × 72 / 25.4`). The sheet's y axis points down, so a sheet point `(x, y)` in mm is `(x, H − y)` in PDF space, then scaled to points.
-- **No resampling:** JPEG data is embedded byte for byte (CMYK kept); PNG is embedded losslessly; PDF pages are placed as vector form XObjects; SVG is converted to vector paths where the platform allows, otherwise rasterised at ≥ 600 dpi.
-- **Natural size** of an artwork: its pixel size for raster artwork, upright after its EXIF orientation; for PDF artwork, the page's CropBox (MediaBox when it has none) after its `/Rotate`. Raster artwork is drawn upright as its EXIF orientation says; PDF artwork shows the CropBox region only.
+- **No resampling:** JPEG data is embedded byte for byte (CMYK kept); PNG is embedded losslessly; PDF pages are placed as vector form XObjects; SVG is drawn as vector paths where the platform allows, otherwise rasterised as described under *SVG artwork*.
+- **Natural size** of an artwork: its pixel size for raster artwork, upright after its EXIF orientation; for PDF artwork, the page's CropBox (MediaBox when it has none) after its `/Rotate`; for SVG artwork, as defined under *SVG artwork*. Raster artwork is drawn upright as its EXIF orientation says; PDF artwork shows the CropBox region only.
 - **Placement** of each item, in item order: let `(bw, bh)` be the item's artwork box before rotation (the placed box with w and h swapped back when rotation = 90) and `(iw, ih)` the natural size. With `cover`, `k = max(bw / iw, bh / ih)`; with `contain`, `k = min(bw / iw, bh / ih)`, and the artwork box is filled white first. The artwork is drawn at `iw·k × ih·k`, centred in the `bw × bh` box. For rotation 90 that box is turned a quarter turn clockwise onto the placed artwork box (the artwork's top edge ends up on the right). Drawing is clipped to the placed artwork box.
 - **Marks** are vector strokes drawn above all artwork, with butt caps, in segment order. With `marks.outline`, all of the sheet's segments are drawn in white at 3× the weight first, then all of them in `marks.color`.
+- **SVG artwork** (normative):
+  1. A source is SVG when it is a well-formed XML document in UTF-8 (a byte order mark is allowed; an XML declaration naming another encoding is not) whose root element is `svg` in the namespace `http://www.w3.org/2000/svg`. Compressed SVG (`.svgz`) is not supported.
+  2. A *length* is the attribute value with leading and trailing whitespace (space, tab, CR, LF) removed, read as a number (an optional `+` or `-`; then digits, digits `.` digits, or `.` digits; then an optional exponent: `e` or `E`, an optional sign, digits) directly followed by an optional unit, matched ignoring ASCII case: none or `px` (1/96 in), `pt` (1/72 in), `pc` (1/6 in), `mm`, `cm` or `in`. Any other value, including percentages and `em`, counts as absent, and so does a length ≤ 0.
+  3. The root's `viewBox` is four numbers (as in step 2, without units) separated by whitespace, a comma, or a comma with whitespace around it; it counts as absent unless it has exactly four numbers and its width and height (the third and fourth) are > 0.
+  4. **Natural size** (in mm): with both `width` and `height` lengths, those. With one of them and a `viewBox`, that one, and the other from the `viewBox` ratio. With neither and a `viewBox`, the `viewBox` width and height as px. Otherwise the source gets `load_failed`, as it does when either side of the natural size is more than 50,000 px.
+  5. The artwork is drawn as if its root had `width` and `height` equal to the natural size and, when it has no `viewBox`, `viewBox="0 0 w h"` with the natural size in px; its content then maps into the natural size by its `viewBox` and `preserveAspectRatio` as SVG defines.
+  6. Elements `script` and `foreignObject`, event-handler attributes (`on…`) and every reference to anything but the same document (`#…`) or a `data:` URI are ignored.
+  7. When rasterised, each artwork is rasterised once. With its drawn rectangle `iw·k × ih·k` (from *Placement*) as `wi × hi` inches and `d = 600`, the image is `⌈wi·d⌉ × ⌈hi·d⌉` pixels; when that is more than 100,000,000 pixels, `d = √(100,000,000 / (wi·hi))` and the image is `⌊wi·d⌋ × ⌊hi·d⌋`. It shows the whole natural size stretched to the image, with transparent areas composited onto white, is embedded losslessly, and is drawn in place of the vector artwork at the same rectangle.
 - An artwork that was laid out but whose source can no longer be read leaves its artwork boxes empty, and the result carries `load_failed` for it.
 - The PDF MUST NOT contain JavaScript, launch actions, external references or embedded files.
 
@@ -305,12 +313,15 @@ The [`fixtures/`](fixtures/) folder holds one folder per case:
 | `expected-marks.json` | optional: expected segments per sheet |
 | `README.md` | one paragraph: what the case covers and how the numbers were derived |
 
+[`fixtures/svg-natural-size.json`](fixtures/svg-natural-size.json) lists SVG documents with their expected natural size in mm (`null` for `load_failed`); an implementation's inspect must match each within 0.01 mm.
+
 An implementation conforms when, for every fixture:
 
 - the number of sheets and items per sheet match, item order included;
 - every item's `artwork`, `rotation` match and `x, y, w, h, bleed` match within 0.01 mm;
 - warnings match by code and artwork, order ignored;
-- marks match as an unordered set of segments, each compared in either direction within 0.01 mm.
+- marks match as an unordered set of segments, each compared in either direction within 0.01 mm;
+- every case in `svg-natural-size.json` matches.
 
 Both CLIs expose `--layout-json` and `--marks-json` so the suite can run against them headlessly; the web implementation runs the same fixtures through its core in its test runner.
 
@@ -318,8 +329,8 @@ Both CLIs expose `--layout-json` and `--marks-json` so the suite can run against
 
 All implementations MUST:
 
-- Treat every input file (images, PDFs, SVGs, project files, presets files) as untrusted. Parse with platform decoders or well-maintained libraries; enforce limits: 200 MB per file, 50,000 × 50,000 px per image, 500 pages per PDF.
-- Never execute scripts from inputs: SVG `<script>`, event handlers and external references are ignored; PDF actions and JavaScript are ignored.
+- Treat every input file (images, PDFs, SVGs, project files, presets files) as untrusted. Parse with platform decoders or well-maintained libraries; never load external XML entities or DTDs; enforce limits: 200 MB per file, 50,000 × 50,000 px per image (an SVG's natural size counts in px), 500 pages per PDF.
+- Never execute scripts from inputs: SVG `<script>`, `<foreignObject>`, event handlers and external references are ignored (§9); PDF actions and JavaScript are ignored.
 - Never fetch network resources referenced by inputs.
 - Resolve `source.path` relative to the project file and refuse paths that escape its folder (`..`, absolute paths) unless the user opened that file explicitly.
 - Make no network connections of their own, except the web app loading its own static assets.

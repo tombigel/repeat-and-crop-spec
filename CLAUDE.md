@@ -10,10 +10,10 @@ This repo is the **source of truth** for Repeat & Crop (Mac app + CLI in `tombig
 - Lengths in mm, mark weight in pt, rounding 0.001 mm, test tolerance 0.01 mm.
 - Keep the spec precise: normative sections are step-by-step algorithms.
 
-## Status (30 Nov 2026)
+## Status (1 Dec 2026)
 
-- API v1.0.0-draft: SPEC.md, 4 schemas, built-in presets, 7 fixtures (001 fill+rotation, 002 exact copies, 003 bleed inside edge-to-edge, 004 outer item marks, 005 fill round robin with override, 006 edge + inner marks, 007 warnings).
-- Both implementations have a core (sizes, layout, marks) passing every fixture.
+- API v1.0.0-draft: SPEC.md, 4 schemas, built-in presets, 7 fixtures plus `fixtures/svg-natural-size.json` (SVG natural size cases) (001 fill+rotation, 002 exact copies, 003 bleed inside edge-to-edge, 004 outer item marks, 005 fill round robin with override, 006 edge + inner marks, 007 warnings).
+- Both implementations have a core (sizes, layout, marks) passing every fixture, and render JPEG, PNG, PDF and SVG artwork (§9).
 - Tag `v1.0.0-draft.1` was created locally but never reached GitHub; push it if wanted.
 - The working Google-doc-style draft lives in Claude Docs ("Step & Repeat — Product Spec", renamed inside to Repeat & Crop); SPEC.md here supersedes it.
 
