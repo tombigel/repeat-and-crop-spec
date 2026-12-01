@@ -1,0 +1,62 @@
+{
+  "sheets": [
+    {
+      "items": [
+        {
+          "artwork": "s1",
+          "x": 18,
+          "y": 91.5,
+          "w": 85,
+          "h": 55,
+          "bleed": 0,
+          "rotation": 0
+        },
+        {
+          "artwork": "s2",
+          "x": 107,
+          "y": 91.5,
+          "w": 85,
+          "h": 55,
+          "bleed": 0,
+          "rotation": 0
+        },
+        {
+          "artwork": "r1",
+          "x": 18,
+          "y": 150.5,
+          "w": 85,
+          "h": 55,
+          "bleed": 0,
+          "rotation": 0
+        },
+        {
+          "artwork": "r2",
+          "x": 107,
+          "y": 150.5,
+          "w": 85,
+          "h": 55,
+          "bleed": 0,
+          "rotation": 0
+        }
+      ]
+    }
+  ],
+  "warnings": [
+    {
+      "code": "svg_text",
+      "artwork": "s1"
+    },
+    {
+      "code": "low_dpi",
+      "artwork": "s2"
+    },
+    {
+      "code": "svg_content_removed",
+      "artwork": "s2"
+    },
+    {
+      "code": "low_dpi",
+      "artwork": "r1"
+    }
+  ]
+}

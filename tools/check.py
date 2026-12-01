@@ -79,6 +79,16 @@ for i, case in enumerate(svg_cases):
     if not ok:
         problems.append(f"fixtures/svg-natural-size.json: case {i} is malformed")
 
+checks = load(ROOT / "fixtures" / "svg-checks.json") or []
+codes = {"svg_text", "svg_content_removed"}
+for i, case in enumerate(checks):
+    dpi = case.get("imageDpi")
+    w = case.get("warnings")
+    ok = isinstance(case.get("name"), str) and isinstance(case.get("svg"), str) and isinstance(w, list) and set(w) <= codes and (
+        dpi is None or (isinstance(dpi, (int, float)) and dpi > 0))
+    if not ok:
+        problems.append(f"fixtures/svg-checks.json: case {i} is malformed")
+
 mode = "full schema validation" if jsonschema else "required-keys check (install jsonschema for full validation)"
 if problems:
     print(f"✗ {len(problems)} problem(s), {mode}:")
@@ -86,3 +96,4 @@ if problems:
         print("  -", p)
     sys.exit(1)
 print(f"✓ {len(fixtures)} fixtures and all JSON files OK ({mode})")
+

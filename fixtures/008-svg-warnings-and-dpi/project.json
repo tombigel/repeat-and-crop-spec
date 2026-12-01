@@ -1,0 +1,85 @@
+{
+  "apiVersion": "1.0",
+  "sheet": {
+    "size": {
+      "w": 210,
+      "h": 297,
+      "preset": "A4"
+    },
+    "orientation": "portrait",
+    "margin": 10
+  },
+  "spacing": {
+    "gapX": 4,
+    "gapY": 4,
+    "center": true
+  },
+  "grid": {
+    "sizing": "fixed",
+    "w": 85,
+    "h": 55,
+    "preset": "Business card",
+    "perSheet": 8,
+    "bleed": 0,
+    "bleedModel": "inside",
+    "rotate": false
+  },
+  "copies": {
+    "mode": "exact",
+    "n": 1
+  },
+  "marks": {
+    "outer": {
+      "enabled": false,
+      "style": "item",
+      "offset": 2,
+      "length": 5
+    },
+    "inner": {
+      "enabled": false,
+      "size": 6
+    },
+    "weight": 0.25,
+    "color": "#000000",
+    "outline": false
+  },
+  "artwork": [
+    {
+      "id": "s1",
+      "name": "Logo",
+      "source": {
+        "path": "logo.svg"
+      },
+      "fit": "cover",
+      "override": null
+    },
+    {
+      "id": "s2",
+      "name": "Small logo",
+      "source": {
+        "path": "small.svg"
+      },
+      "fit": "cover",
+      "override": null
+    },
+    {
+      "id": "r1",
+      "name": "Wide photo",
+      "source": {
+        "path": "wide.jpg"
+      },
+      "fit": "cover",
+      "override": null
+    },
+    {
+      "id": "r2",
+      "name": "Wide photo, contain",
+      "source": {
+        "path": "wide.jpg"
+      },
+      "fit": "contain",
+      "override": null
+    }
+  ],
+  "manual": null
+}

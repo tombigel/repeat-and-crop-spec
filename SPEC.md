@@ -104,7 +104,7 @@ All operations are pure and deterministic.
 | Operation | Input | Output |
 | --- | --- | --- |
 | `validate` | project | list of errors: schema violations, unknown artwork ids in `manual`, non-positive sizes, unsupported `apiVersion` |
-| `inspect` | artwork source | `ArtworkInfo`: `{ id, kind: "raster" \| "vector", pixelWidth?, pixelHeight?, pageWidth?, pageHeight? }`: JPEG and PNG are `raster` with their pixel size, PDF and SVG are `vector` with their natural size (§9) in mm as the page size |
+| `inspect` | artwork source | `ArtworkInfo`: `{ id, kind: "raster" \| "vector", pixelWidth?, pixelHeight?, pageWidth?, pageHeight?, imageDpi?, warnings? }`: JPEG and PNG are `raster` with their pixel size, PDF and SVG are `vector` with their natural size (§9) in mm as the page size; for SVG, `imageDpi` and `warnings` as §9 *SVG artwork* step 8 says |
 | `resolve` | project + ArtworkInfo[] | per artwork: artwork box, trim box, bleed, rotate allowed, effective dpi (§6) |
 | `layout` | project + ArtworkInfo[] | `Layout` ([`schemas/layout.schema.json`](schemas/layout.schema.json)) |
 | `marks` | project + Layout | per sheet: list of segments `[x1, y1, x2, y2]` |
@@ -116,10 +116,12 @@ Warning codes (in `Layout.warnings`, each `{ code, artwork? }`):
 | --- | --- |
 | `bleed_exceeds_size` | an artwork's trim would be 0 or negative |
 | `larger_than_printable` | an artwork box does not fit the printable area in either allowed orientation |
-| `low_dpi` | effective dpi < 200 |
+| `low_dpi` | effective dpi (§6) < 200 |
 | `load_failed` | a source could not be read or decoded, or no `ArtworkInfo` was given for it |
+| `svg_text` | an SVG artwork has text, which is drawn with the fonts of the machine that renders it (§9 step 8) |
+| `svg_content_removed` | an SVG artwork had content that §9 step 6 ignores (§9 step 8) |
 
-Each artwork gets at most one of `load_failed`, `bleed_exceeds_size` and `larger_than_printable`, checked in that order; an artwork with one of them is skipped (it is laid out nowhere). `low_dpi` is given only to artwork that is not skipped.
+Each artwork gets at most one of `load_failed`, `bleed_exceeds_size` and `larger_than_printable`, checked in that order; an artwork with one of them is skipped (it is laid out nowhere). `low_dpi`, and the codes in its `ArtworkInfo.warnings`, are given only to artwork that is not skipped, each at most once.
 
 ## 6. Resolving sizes (normative)
 
@@ -141,7 +143,11 @@ An artwork with no `ArtworkInfo` is skipped with `load_failed` before any of thi
 
 If either trim dimension is ≤ 0, the artwork is skipped with `bleed_exceeds_size`.
 
-**Effective dpi:** with the artwork box in inches `(bw, bh)` and the image `(pw, ph)` pixels: `cover` → `max(pw/bw, ph/bh)`; `contain` → `min(pw/bw, ph/bh)`. Vector artwork has no dpi.
+**Effective dpi:** with the artwork box in inches `(bw, bh)`:
+
+- raster artwork of `(pw, ph)` pixels: `cover` → `min(pw/bw, ph/bh)`; `contain` → `max(pw/bw, ph/bh)` (the pixels per inch the image is drawn at, §9 *Placement*);
+- vector artwork with `imageDpi` and natural size `(iw, ih)` in inches: `imageDpi / k`, with `k` as in §9 *Placement* (`cover` → `max(bw/iw, bh/ih)`, `contain` → `min(bw/iw, bh/ih)`);
+- other vector artwork has no dpi.
 
 ## 7. Layout (normative)
 
@@ -224,13 +230,22 @@ Marks are straight segments on trim lines. All items of one sheet are considered
 - **Placement** of each item, in item order: let `(bw, bh)` be the item's artwork box before rotation (the placed box with w and h swapped back when rotation = 90) and `(iw, ih)` the natural size. With `cover`, `k = max(bw / iw, bh / ih)`; with `contain`, `k = min(bw / iw, bh / ih)`, and the artwork box is filled white first. The artwork is drawn at `iw·k × ih·k`, centred in the `bw × bh` box. For rotation 90 that box is turned a quarter turn clockwise onto the placed artwork box (the artwork's top edge ends up on the right). Drawing is clipped to the placed artwork box.
 - **Marks** are vector strokes drawn above all artwork, with butt caps, in segment order. With `marks.outline`, all of the sheet's segments are drawn in white at 3× the weight first, then all of them in `marks.color`.
 - **SVG artwork** (normative):
-  1. A source is SVG when it is a well-formed XML document in UTF-8 (a byte order mark is allowed; an XML declaration naming another encoding is not) whose root element is `svg` in the namespace `http://www.w3.org/2000/svg`. Compressed SVG (`.svgz`) is not supported.
+  1. A source is SVG when it is a well-formed XML document in UTF-8 (a byte order mark is allowed; an XML declaration naming another encoding is not) whose root element is `svg` in the namespace `http://www.w3.org/2000/svg`. Compressed SVG (`.svgz`) is not supported. An SVG source larger than 20 MB gets `load_failed`. Entities:
+     - General entities declared in the document's internal DTD subset with a literal value are expanded. The external subset and external entities are never loaded.
+     - The source gets `load_failed` when its internal subset declares or references a parameter entity (`%`), when it references an external entity or an entity that is not declared in the internal subset (other than `amp`, `lt`, `gt`, `quot`, `apos`), when an entity's replacement text (its literal value with character references replaced) contains `<`, when an entity references itself directly or through others, or when the replacement texts of all its entity references, each counted with the references inside it expanded the same way, total more than 1,000,000 characters (a character reference counts as one character; references in comments, CDATA sections and processing instructions are not references).
   2. A *length* is the attribute value with leading and trailing whitespace (space, tab, CR, LF) removed, read as a number (an optional `+` or `-`; then digits, digits `.` digits, or `.` digits; then an optional exponent: `e` or `E`, an optional sign, digits) directly followed by an optional unit, matched ignoring ASCII case: none or `px` (1/96 in), `pt` (1/72 in), `pc` (1/6 in), `mm`, `cm` or `in`. Any other value, including percentages and `em`, counts as absent, and so does a length ≤ 0.
   3. The root's `viewBox` is four numbers (as in step 2, without units) separated by whitespace, a comma, or a comma with whitespace around it; it counts as absent unless it has exactly four numbers and its width and height (the third and fourth) are > 0.
   4. **Natural size** (in mm): with both `width` and `height` lengths, those. With one of them and a `viewBox`, that one, and the other from the `viewBox` ratio. With neither and a `viewBox`, the `viewBox` width and height as px. Otherwise the source gets `load_failed`, as it does when either side of the natural size is more than 50,000 px.
   5. The artwork is drawn as if its root had `width` and `height` equal to the natural size and, when it has no `viewBox`, `viewBox="0 0 w h"` with the natural size in px; its content then maps into the natural size by its `viewBox` and `preserveAspectRatio` as SVG defines.
   6. Elements `script` and `foreignObject`, event-handler attributes (`on…`) and every reference to anything but the same document (`#…`) or a `data:` URI are ignored.
   7. When rasterised, each artwork is rasterised once. With its drawn rectangle `iw·k × ih·k` (from *Placement*) as `wi × hi` inches and `d = 600`, the image is `⌈wi·d⌉ × ⌈hi·d⌉` pixels; when that is more than 100,000,000 pixels, `d = √(100,000,000 / (wi·hi))` and the image is `⌊wi·d⌋ × ⌊hi·d⌋`. It shows the whole natural size stretched to the image, with transparent areas composited onto white, is embedded losslessly, and is drawn in place of the vector artwork at the same rectangle.
+  8. **Checks** done by `inspect`, after the entities are expanded and before step 6 removes anything. An element is *in SVG* when its namespace is `http://www.w3.org/2000/svg`.
+     - `warnings` holds `svg_text` when the document has a `text` element in SVG, and `svg_content_removed` when it has a `script` or `foreignObject` element in SVG, an attribute without a namespace whose name starts with `on` (ignoring ASCII case), or an `href` attribute (without a namespace, or in the XLink namespace) whose value, trimmed, starts neither with `#` nor with `data:` (ignoring ASCII case). It is left out when empty.
+     - `imageDpi` is the lowest dpi of the *checked images* when the artwork is drawn at its natural size, and is left out when there are none. A checked image is an `image` element in SVG that has no ancestor `defs`, `symbol`, `pattern`, `mask`, `clipPath`, `marker` or `svg` element in SVG other than the root, whose reference (`href` without a namespace, else XLink `href`) is a `data:` URI with `;base64` before its comma whose decoded bytes are a JPEG or PNG image; its pixel size `(pw, ph)` is upright after its EXIF orientation. An image is not checked when any of the following can't be read.
+     - The image's `width` and `height` are lengths (step 2) in px; when only one is given the other follows from `pw : ph`, and when neither is, they are `pw` and `ph`.
+     - `det` is the product of the determinants of every transform in the `transform` attributes of the root, of every ancestor, and of the image itself (an absent attribute counts as 1): `matrix(a b c d e f)` → `a·d − b·c`; `scale(x)` → `x²`; `scale(x y)` → `x·y`; `translate`, `rotate` and `skewX`/`skewY` → 1. A transform list is transform functions separated by whitespace and/or a comma, each a name, optional whitespace, `(`, its numbers (step 2, without units) separated by whitespace and/or a comma, and `)`, with whitespace allowed around them: `matrix` takes 6 numbers, `translate` and `scale` 1 or 2, `rotate` 1 or 3, `skewX` and `skewY` 1. Any other value makes the image not checked, and so does `det = 0`.
+     - The root's area factor `f`: with the natural size `(W, H)` in px and the viewBox width and height `(vw, vh)` (the natural size when it has none), `sx = W/vw`, `sy = H/vh`. When the root's `preserveAspectRatio`, split at whitespace with a leading `defer` left out, starts with `none`, `f = sx·sy`; otherwise, when it has the word `slice`, `f = max(sx, sy)²`; otherwise `f = min(sx, sy)²`.
+     - The image's drawn area at the natural size is `A = width · height · |det| · f` px², and its dpi is `96 · √(pw · ph / A)`.
 - An artwork that was laid out but whose source can no longer be read leaves its artwork boxes empty, and the result carries `load_failed` for it.
 - The PDF MUST NOT contain JavaScript, launch actions, external references or embedded files.
 
@@ -313,7 +328,7 @@ The [`fixtures/`](fixtures/) folder holds one folder per case:
 | `expected-marks.json` | optional: expected segments per sheet |
 | `README.md` | one paragraph: what the case covers and how the numbers were derived |
 
-[`fixtures/svg-natural-size.json`](fixtures/svg-natural-size.json) lists SVG documents with their expected natural size in mm (`null` for `load_failed`); an implementation's inspect must match each within 0.01 mm.
+[`fixtures/svg-natural-size.json`](fixtures/svg-natural-size.json) lists SVG documents with their expected natural size in mm (`null` for `load_failed`); an implementation's inspect must match each within 0.01 mm. [`fixtures/svg-checks.json`](fixtures/svg-checks.json) lists SVG documents with their expected `warnings` (order ignored, `[]` for none) and `imageDpi` (`null` for none), which must match within 0.01.
 
 An implementation conforms when, for every fixture:
 
@@ -321,7 +336,7 @@ An implementation conforms when, for every fixture:
 - every item's `artwork`, `rotation` match and `x, y, w, h, bleed` match within 0.01 mm;
 - warnings match by code and artwork, order ignored;
 - marks match as an unordered set of segments, each compared in either direction within 0.01 mm;
-- every case in `svg-natural-size.json` matches.
+- every case in `svg-natural-size.json` and `svg-checks.json` matches.
 
 Both CLIs expose `--layout-json` and `--marks-json` so the suite can run against them headlessly; the web implementation runs the same fixtures through its core in its test runner.
 
@@ -329,7 +344,7 @@ Both CLIs expose `--layout-json` and `--marks-json` so the suite can run against
 
 All implementations MUST:
 
-- Treat every input file (images, PDFs, SVGs, project files, presets files) as untrusted. Parse with platform decoders or well-maintained libraries; never load external XML entities or DTDs; enforce limits: 200 MB per file, 50,000 × 50,000 px per image (an SVG's natural size counts in px), 500 pages per PDF.
+- Treat every input file (images, PDFs, SVGs, project files, presets files) as untrusted. Parse with platform decoders or well-maintained libraries; never load external XML entities or DTDs; enforce limits: 200 MB per file and 20 MB per SVG, 50,000 × 50,000 px per image (an SVG's natural size counts in px), 500 pages per PDF, 1,000,000 characters of entity expansion per SVG (§9 step 1).
 - Never execute scripts from inputs: SVG `<script>`, `<foreignObject>`, event handlers and external references are ignored (§9); PDF actions and JavaScript are ignored.
 - Never fetch network resources referenced by inputs.
 - Resolve `source.path` relative to the project file and refuse paths that escape its folder (`..`, absolute paths) unless the user opened that file explicitly.

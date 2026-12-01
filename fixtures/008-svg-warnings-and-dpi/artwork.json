@@ -1,0 +1,34 @@
+[
+  {
+    "id": "s1",
+    "kind": "vector",
+    "pageWidth": 85,
+    "pageHeight": 55,
+    "imageDpi": 300,
+    "warnings": [
+      "svg_text"
+    ]
+  },
+  {
+    "id": "s2",
+    "kind": "vector",
+    "pageWidth": 42.5,
+    "pageHeight": 20,
+    "imageDpi": 300,
+    "warnings": [
+      "svg_content_removed"
+    ]
+  },
+  {
+    "id": "r1",
+    "kind": "raster",
+    "pixelWidth": 1000,
+    "pixelHeight": 300
+  },
+  {
+    "id": "r2",
+    "kind": "raster",
+    "pixelWidth": 1000,
+    "pixelHeight": 300
+  }
+]

@@ -10,10 +10,15 @@ One folder per case. See SPEC.md §12 for the file list and the pass rules.
 | `004-single-outer-marks` | outer crop marks, `item` style |
 | `005-fill-round-robin-override` | fill pass round robin, a filler leaving the cycle, `fixed` override with `qty` 0 |
 | `006-edge-and-inner-marks` | `edge` marks with offset 0, inner marks, duplicate removal |
-| `007-warnings` | every warning code, skip order, `auto` with two shared artworks |
+| `007-warnings` | every layout warning code, skip order, `auto` with two shared artworks |
+| `008-svg-warnings-and-dpi` | SVG warnings from `ArtworkInfo`, effective dpi of SVG with embedded images, `cover` vs `contain` dpi |
 
 `svg-natural-size.json` is not a folder: it lists SVG documents and the natural size (§9, *SVG artwork*) each must get, in mm rounded to 0.001, or `null` when the document gets `load_failed`. Values follow from 1 px = 25.4/96 mm, 1 pt = 25.4/72 mm and 1 pc = 25.4/6 mm; for example `viewBox="0 0 200 100"` alone is 200 × 100 px = 52.917 × 26.458 mm, and `width="300"` with that viewBox is 300 × 150 px = 79.375 × 39.688 mm.
 
 Every fixture's README shows how its numbers were derived from the spec, so a reviewer can check them by hand. New fixtures should do the same. Cases still to add: `fitN` and `fitNMax`, bleed `around`, fit-mode overrides, `item` marks clipped by neighbours and the sheet edge, `manual` layouts, landscape sheets.
 
 Run `python3 tools/check.py` before committing: it checks that every fixture parses, that its project matches the schema's required structure, and that expected files are well formed.
+
+`svg-natural-size.json` also covers entities (§9 step 1): legacy Illustrator files that declare their namespace as an entity, nesting within and just over the 1,000,000-character limit (`&c;` is 1,000 characters, so 1,000 references are exactly the limit and 1,001 are over it), the billion laughs (10⁹ characters), one 10,000-character entity used 101 times, and parameter, external, self-referencing, markup and undeclared entities.
+
+`svg-checks.json` lists SVG documents with the `warnings` and `imageDpi` that `inspect` must give them (§9 step 8). The embedded PNGs are 300 × 300 px (one is 300 × 200). For example, a 300 × 300 px image drawn at 100 × 100 px has dpi 96 · √(90,000 / 10,000) = 288; under `scale(2)` its area is 40,000 px² and its dpi 144; with `matrix(2,0,0,3,…)` (det 6) around `scale(0.5 , 2)` (det 1) a 10 × 10 image has area 600 and dpi 96 · √150 = 1,175.755; a 200 × 200 root with `viewBox="0 0 100 50"` has sx = 2 and sy = 4, so a 10 × 10 image has area 400 (meet), 1,600 (slice) or 800 (none).

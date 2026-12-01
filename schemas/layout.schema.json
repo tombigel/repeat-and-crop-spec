@@ -78,7 +78,9 @@
               "bleed_exceeds_size",
               "larger_than_printable",
               "low_dpi",
-              "load_failed"
+              "load_failed",
+              "svg_text",
+              "svg_content_removed"
             ]
           },
           "artwork": {
