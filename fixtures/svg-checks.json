@@ -79,7 +79,7 @@
     "name": "local and data hrefs are kept",
     "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"100\" height=\"100\"><g id=\"a\"/><use href=\" #a\"/><image href=\"DATA:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAAAAAA6fptVAAAACklEQVR4nGNgAAAAAgABSK+kcQAAAABJRU5ErkJggg==\" width=\"1\" height=\"1\"/></svg>",
     "warnings": [],
-    "imageDpi": null
+    "imageDpi": 96
   },
   {
     "name": "text and script",
