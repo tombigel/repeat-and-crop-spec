@@ -16,6 +16,7 @@ One folder per case. See SPEC.md §12 for the file list and the pass rules.
 | `010-auto-with-own-counts` | `auto` leaves artworks with their own count out of `sharedCount`, so the other one fills |
 | `011-proportional-bleed` | `bleedProportional`: bleed per axis keeps the size's shape, clamped to ½–1½ × the bleed; a rotated override reports `bleed` and `bleedY` swapped; item marks start at each axis's bleed |
 | `012-page-groups` | page groups: each group laid out with its own size, copies and artwork on its own sheets; overrides and own copies ignored; a group that places nothing adds no sheet |
+| `013-last-sheet-keeps-grid` | centring: a partly filled last sheet takes the full sheet's shift, so its items sit where the grid's first row is |
 
 `svg-natural-size.json` is not a folder: it lists SVG documents and the natural size (§9, *SVG artwork*) each must get, in mm rounded to 0.001, or `null` when the document gets `load_failed`. Values follow from 1 px = 25.4/96 mm, 1 pt = 25.4/72 mm and 1 pc = 25.4/6 mm; for example `viewBox="0 0 200 100"` alone is 200 × 100 px = 52.917 × 26.458 mm, and `width="300"` with that viewBox is 300 × 150 px = 79.375 × 39.688 mm.
 

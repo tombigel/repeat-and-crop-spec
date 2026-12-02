@@ -213,7 +213,7 @@ An artwork with an override in a fit mode starts on a new sheet when the current
 
 ### 7.4 Centering
 
-When `spacing.center` is true, each sheet's items are shifted together so the bounding box of their artwork boxes is centred in the printable area. Otherwise the block starts at the printable area's top-left. Finally every position is offset by `margin`, and item positions are reported as **trim** top-left: artwork box position + (placed left/right bleed, placed top/bottom bleed).
+When `spacing.center` is true, each sheet's items are shifted together so the bounding box of their artwork boxes is centred in the printable area. A sheet whose artwork boxes all have sizes (oriented width and height, to 0.001 mm) that the sheet before it has, and whose bounding box lies inside that sheet's bounding box (before shifting), takes that sheet's shift instead, so a partly filled last sheet keeps the grid of the full sheets. With page groups, "the sheet before" is the one before it in the same group; the first sheet of a group is centred on its own. Otherwise the block starts at the printable area's top-left. Finally every position is offset by `margin`, and item positions are reported as **trim** top-left: artwork box position + (placed left/right bleed, placed top/bottom bleed).
 
 ### 7.5 Output
 

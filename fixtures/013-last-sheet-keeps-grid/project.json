@@ -1,0 +1,58 @@
+{
+  "apiVersion": "1.0",
+  "sheet": {
+    "size": {
+      "w": 210,
+      "h": 297,
+      "preset": "A4"
+    },
+    "orientation": "portrait",
+    "margin": 10
+  },
+  "spacing": {
+    "gapX": 4,
+    "gapY": 4,
+    "center": true
+  },
+  "grid": {
+    "sizing": "fixed",
+    "w": 85,
+    "h": 55,
+    "preset": "Business card",
+    "perSheet": 8,
+    "bleed": 0,
+    "bleedModel": "inside",
+    "rotate": false
+  },
+  "copies": {
+    "mode": "exact",
+    "n": 10
+  },
+  "marks": {
+    "outer": {
+      "enabled": false,
+      "style": "item",
+      "offset": 2,
+      "length": 5
+    },
+    "inner": {
+      "enabled": false,
+      "size": 6
+    },
+    "weight": 0.25,
+    "color": "#000000",
+    "outline": false
+  },
+  "artwork": [
+    {
+      "id": "a1",
+      "name": "Card",
+      "source": {
+        "path": "card.png"
+      },
+      "fit": "cover",
+      "override": null
+    }
+  ],
+  "manual": null
+}
