@@ -28,12 +28,28 @@ except ImportError:
     jsonschema = None
 
 
+_registry = None
+
+
+def registry():
+    """Every schema by its $id, so one schema can refer to another."""
+    global _registry
+    if _registry is None:
+        from referencing import Registry, Resource  # installed with jsonschema
+        _registry = Registry().with_resources(
+            (s["$id"], Resource.from_contents(s))
+            for s in (load(p) for p in sorted((ROOT / "schemas").glob("*.json")))
+            if s and "$id" in s
+        )
+    return _registry
+
+
 def validate(instance, schema_name, where):
     schema = load(ROOT / "schemas" / schema_name)
     if instance is None or schema is None:
         return
     if jsonschema:
-        validator = jsonschema.Draft202012Validator(schema)
+        validator = jsonschema.Draft202012Validator(schema, registry=registry())
         for err in validator.iter_errors(instance):
             path = "/".join(str(p) for p in err.absolute_path) or "(root)"
             problems.append(f"{where}: {path}: {err.message}")
@@ -48,6 +64,15 @@ for path in sorted(ROOT.rglob("*.json")):
         load(path)
 
 validate(load(ROOT / "presets" / "builtin.json"), "presets.schema.json", "presets/builtin.json")
+
+layout_cases = load(ROOT / "fixtures" / "layout-presets.json") or {}
+for case in layout_cases.get("apply", []):
+    validate(case["project"], "project.schema.json", f"layout-presets.json apply '{case['name']}' project")
+    validate(case["expected"], "project.schema.json", f"layout-presets.json apply '{case['name']}' expected")
+for case in layout_cases.get("defaultLayout", []) + layout_cases.get("merge", []):
+    for key in ("store", "file"):
+        if key in case:
+            validate(case[key], "presets.schema.json", f"layout-presets.json '{case['name']}' {key}")
 
 fixtures = sorted(p for p in (ROOT / "fixtures").iterdir() if p.is_dir())
 for fx in fixtures:

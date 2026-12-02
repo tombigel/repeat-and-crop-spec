@@ -129,6 +129,68 @@
           }
         }
       }
+    },
+    "layouts": {
+      "type": "array",
+      "maxItems": 200,
+      "description": "Layout presets (§11): the layout settings of a project, without its artwork.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "layout"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "layout": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "sheet",
+              "spacing",
+              "grid",
+              "copies",
+              "marks"
+            ],
+            "properties": {
+              "sheet": {
+                "$ref": "https://github.com/tombigel/repeat-and-crop-spec/schemas/project.schema.json#/properties/sheet"
+              },
+              "spacing": {
+                "$ref": "https://github.com/tombigel/repeat-and-crop-spec/schemas/project.schema.json#/properties/spacing"
+              },
+              "grid": {
+                "$ref": "https://github.com/tombigel/repeat-and-crop-spec/schemas/project.schema.json#/properties/grid"
+              },
+              "copies": {
+                "$ref": "https://github.com/tombigel/repeat-and-crop-spec/schemas/project.schema.json#/properties/copies"
+              },
+              "marks": {
+                "$ref": "https://github.com/tombigel/repeat-and-crop-spec/schemas/project.schema.json#/properties/marks"
+              }
+            }
+          }
+        }
+      }
+    },
+    "defaultLayout": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80,
+      "description": "The layout preset new projects start from (§11)."
+    },
+    "app": {
+      "type": "object",
+      "maxProperties": 16,
+      "description": "App preferences, one object per app (for example `mac`, `web`). Each app reads only its own key and keeps the others when it writes the file.",
+      "additionalProperties": {
+        "type": "object"
+      }
     }
   }
 }

@@ -297,6 +297,7 @@ repeatcrop --project job.repeatcrop.json [options] -o sheet.pdf
   --marks outer,inner|none   --mark-style item|edge   --mark-offset 2
   --mark-length 5   --cross-size 6   --mark-weight 0.25   --mark-color '#000'|auto
   --mark-outline          --background '#RRGGBB'|none
+  --layout NAME          start from a layout preset (§11)
   --format pdf|pdf-small|png|jpeg|tiff   --dpi 300
   --layout-json          print the Layout as JSON instead of writing a PDF
   --marks-json           print the crop-mark segments as JSON
@@ -310,6 +311,10 @@ repeatcrop presets add artwork "Round sticker 60" 60x60 [--bleed 2] [--bleed-aro
 repeatcrop presets delete sheet|artwork NAME
 repeatcrop presets hide|show sheet|artwork NAME
 repeatcrop presets favourite|unfavourite sheet|artwork NAME
+repeatcrop presets list layouts
+repeatcrop presets add layout "Business cards" [layout options | --project FILE]
+repeatcrop presets delete layout NAME
+repeatcrop presets default layout NAME
 repeatcrop presets export [FILE]
 repeatcrop presets import FILE [--replace]
 ```
@@ -327,6 +332,8 @@ repeatcrop presets import FILE [--replace]
 - `--bleed` sets `grid.bleed`, and `grid.bleedModel = around` with `--bleed-around`, else `inside`. `--bleed-proportional` sets `grid.bleedProportional = true` (otherwise it stays as the project has it, `false` by default).
 - `--format` picks the output (§9.1; default `pdf`). `--dpi` sets its resolution (72–1200, default 300); it is ignored for `pdf`.
 
+**Layouts:** `--layout NAME` applies that layout preset (§11) to the starting project (the defaults below, or the `--project` file) before the other options, so options still change single values. Without `--layout` the CLI never uses the default layout: the same command gives the same output on any machine.
+
 **Defaults:** without `--project`, the project starts from these values, then the options apply: A4 portrait, margin 10, gaps 4 × 4, centred; grid `fixed` 85 × 55, `perSheet` 8, bleed 0 `inside`, rotate on; copies `auto`; outer marks on, `item` style, offset 2, length 5; inner marks off, size 6; weight 0.25 pt, `#000000`, no outline; no background; every artwork `cover` with no override and no own copies; `manual` null. With `--project`, the file's values are the start.
 
 **Artwork:** `ART...` are image or PDF files, given in order, with ids `a1`, `a2`… and the file name as `name`. With `--project`, `ART...` is an error. PDF artwork uses page 1. Each file is inspected (§5) before layout; a file that cannot be read gets `load_failed`.
@@ -340,7 +347,7 @@ repeatcrop presets import FILE [--replace]
 - Exit codes: 0 done, 1 warnings with `--strict`, 2 invalid input or failure (with a message on stderr).
 - Output goes only to the `-o` path (or its numbered names for images), the `--save-project` path or stdout; the CLI never writes anywhere else except the presets store for `presets` commands.
 
-**Presets commands:** `list` prints one preset per line, favourites first (in the order they were marked), then built-ins, then user presets, leaving out hidden ones: `NAME<TAB>WxH` in mm, then `<TAB>bleed B` and `<TAB>around` when set, then `<TAB>favourite` for a favourite. `favourite` marks any listed preset name as a favourite (at the end of the favourites); `unfavourite` removes the mark. `add` replaces a user preset of the same name. `delete` removes a user preset; deleting a built-in is an error (hide it instead). `hide` and `show` take any preset name. `export` writes the presets file (user presets and hidden names; §11) to FILE or stdout. `import` merges a presets file (its presets replace user presets of the same name; hidden names are added) or, with `--replace`, replaces the store.
+**Presets commands:** `list` prints one preset per line, favourites first (in the order they were marked), then built-ins, then user presets, leaving out hidden ones: `NAME<TAB>WxH` in mm, then `<TAB>bleed B` and `<TAB>around` when set, then `<TAB>favourite` for a favourite. `favourite` marks any listed preset name as a favourite (at the end of the favourites); `unfavourite` removes the mark. `add` replaces a user preset of the same name. `delete` removes a user preset; deleting a built-in is an error (hide it instead). `hide` and `show` take any preset name. `list layouts` prints one layout per line, built-ins first, then user layouts: `NAME`, then `<TAB>default` for the default layout. `add layout NAME` saves a layout (§11) taken from §10 *Defaults* with the layout options given (the options that set sheet, spacing, grid, copies or marks; artwork and output options are errors), or from `--project FILE`; it replaces a user layout of the same name. `delete layout NAME` removes a user layout (a built-in is an error). `default layout NAME` makes NAME the default layout. `export` writes the presets file (user presets and hidden names; §11) to FILE or stdout. `import` merges a presets file (its presets replace user presets of the same name; hidden names are added) or, with `--replace`, replaces the store.
 
 ## 11. Presets module
 
@@ -350,10 +357,23 @@ Presets sit **outside the core**. The UI and the CLI turn a preset name into num
 - **Favourites:** names of sheet and artwork presets, built-in or user, in the order the user marked them. Lists show favourites first, in that order; a hidden preset is not listed even when it is a favourite. Deleting a user preset removes it from the favourites.
 - **Built-in presets:** [`presets/builtin.json`](presets/builtin.json). Every implementation offers exactly this list, in this order. Built-in sheet presets carry a `group` for grouping lists: `paper` (home and office paper), `photo` (photo paper and postcards), `large` (large and print-shop sheets). User presets may leave it out; lists show them as the user's own. The CLI ignores groups.
 - **Lookup:** case-insensitive; a user preset with a built-in's name wins; hidden presets are left out of lists but still resolve by name.
-- **Operations:** `presets.list`, `presets.resolve`, `presets.save`, `presets.delete`, `presets.hide`, `presets.show`, `presets.favourite`, `presets.unfavourite`, `presets.export`, `presets.import` (merge or replace; merging adds the file's favourites that are not already favourites, at the end).
+- **Operations:** `presets.list`, `presets.resolve`, `presets.save`, `presets.delete`, `presets.hide`, `presets.show`, `presets.favourite`, `presets.unfavourite`, `presets.saveLayout`, `presets.deleteLayout`, `presets.setDefaultLayout`, `presets.applyLayout`, `presets.newProject`, `presets.export`, `presets.import` (merge or replace; merging adds the file's favourites that are not already favourites, at the end).
 - **Storage** is per platform and not specified: Mac preferences, browser storage. Only the file format is shared.
 - **First use:** when the store has no `favourites` entry at all, an app MAY mark a few built-in sheet sizes for the user's region as favourites and save them, so its lists don't start empty. Once `favourites` exists (even empty) it is left alone. The CLI never does this.
 - Sizes accepted: 1 mm to 5000 mm on each side.
+
+**Layout presets** (normative):
+
+1. A layout preset is a name and a `layout`: the project fields `sheet`, `spacing`, `grid`, `copies` and `marks`, each exactly as in §4 (with every rule and limit of §4 and §13). It holds no artwork, overrides, page groups or `manual`.
+2. Built-in layouts are in `presets/builtin.json` (`layouts`). `Standard` holds the values of §10 *Defaults*. User layouts are in the presets file's `layouts`, at most 200. Lookup is case-insensitive and a user layout with a built-in's name wins, as for sizes. Built-in layouts can't be deleted or hidden.
+3. `defaultLayout` names the layout new projects start from. When it is absent or names no layout, new projects start from `Standard`. Deleting the default layout removes `defaultLayout`.
+4. **Save** (`presets.saveLayout(name, project)`): copies the five fields from the project (with page groups, from the project's own `grid` and `copies`; an app editing one page group may pass that group's grid and copies instead). It replaces a user layout of the same name.
+5. **Apply** (`presets.applyLayout(project, layout)`): returns the project with `sheet`, `spacing`, `marks`, `grid` and `copies` replaced by the layout's, and `manual` set to `null` (placed items no longer fit). Artwork, artwork overrides and own copies, and page groups are kept. With page groups the project's own `grid` and `copies` are not used by `layout` (§4), so an app should tell the user that only the sheet, spacing and marks changed.
+6. **New project** (`presets.newProject()`): the default layout applied to an empty project (§10 *Defaults* for everything a layout doesn't hold).
+7. Export, import and merging treat layouts like sizes: merging replaces a user layout of the same name (case-insensitive) in its place, with the file's name, and adds the others at the end in the file's order; the file's `defaultLayout` is taken only when the store has none, or with `--replace`.
+8. **First use:** when the store has no `layouts` entry and no `defaultLayout`, an app MAY save a layout named `Default` with its own starting values (for example the sheet size for the user's region, or the values of the settings it had before layouts) and make it the default. The CLI never does this.
+
+**App preferences in the presets file:** `app` is an optional object with one object per app (`mac`, `web`, …) for that app's own preferences (display units, warning thresholds and the like). An app reads only its own key, validates it like any input (§13: unknown or invalid values are ignored, not trusted), and keeps the other apps' keys unchanged when it writes the file. Implementations other than that app ignore it. This lets one file carry everything an app calls its settings: export, import and sync of settings use the presets file.
 
 ## 12. Conformance
 

@@ -19,6 +19,8 @@ One folder per case. See SPEC.md §12 for the file list and the pass rules.
 
 `svg-natural-size.json` is not a folder: it lists SVG documents and the natural size (§9, *SVG artwork*) each must get, in mm rounded to 0.001, or `null` when the document gets `load_failed`. Values follow from 1 px = 25.4/96 mm, 1 pt = 25.4/72 mm and 1 pc = 25.4/6 mm; for example `viewBox="0 0 200 100"` alone is 200 × 100 px = 52.917 × 26.458 mm, and `width="300"` with that viewBox is 300 × 150 px = 79.375 × 39.688 mm.
 
+`layout-presets.json` lists layout preset cases (§11 *Layout presets*): `apply` (a project and a layout, and the project `applyLayout` must return: the five fields replaced, artwork, overrides, own copies and page groups kept, `manual` null), `defaultLayout` (a presets store and the name of the layout new projects start from, with `expectedLayout` when a user layout shadows a built-in), and `merge` (a store, a file and `replace`, and the store's `layouts` and `defaultLayout` afterwards: merged layouts keep the store's order, a replaced one takes its place and the file's name, new ones go at the end; `defaultLayout` absent in `expected` means absent).
+
 Every fixture's README shows how its numbers were derived from the spec, so a reviewer can check them by hand. New fixtures should do the same. Cases still to add: `fitN` and `fitNMax`, bleed `around`, fit-mode overrides, `item` marks clipped by neighbours and the sheet edge, `manual` layouts, landscape sheets.
 
 Run `python3 tools/check.py` before committing: it checks that every fixture parses, that its project matches the schema's required structure, and that expected files are well formed.

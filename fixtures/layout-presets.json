@@ -1,0 +1,1381 @@
+{
+ "apply": [
+  {
+   "name": "replaces the five fields, keeps artwork and overrides, clears manual",
+   "project": {
+    "apiVersion": "1.0",
+    "sheet": {
+     "size": {
+      "w": 210,
+      "h": 297,
+      "preset": "A4"
+     },
+     "orientation": "portrait",
+     "margin": 10,
+     "background": null
+    },
+    "spacing": {
+     "gapX": 4,
+     "gapY": 4,
+     "center": true
+    },
+    "grid": {
+     "sizing": "fixed",
+     "w": 85,
+     "h": 55,
+     "preset": null,
+     "perSheet": 8,
+     "bleed": 0,
+     "bleedModel": "inside",
+     "rotate": true
+    },
+    "copies": {
+     "mode": "auto",
+     "n": 1
+    },
+    "marks": {
+     "outer": {
+      "enabled": true,
+      "style": "item",
+      "offset": 2,
+      "length": 5
+     },
+     "inner": {
+      "enabled": false,
+      "size": 6
+     },
+     "weight": 0.25,
+     "color": "#000000",
+     "outline": false
+    },
+    "artwork": [
+     {
+      "id": "a1",
+      "name": "Card",
+      "source": {
+       "path": "card.pdf",
+       "page": 1
+      },
+      "fit": "contain",
+      "override": null,
+      "copies": 4
+     },
+     {
+      "id": "a2",
+      "name": "Sticker",
+      "source": {
+       "path": "sticker.png"
+      },
+      "fit": "cover",
+      "override": {
+       "sizing": "fixed",
+       "w": 60,
+       "h": 60,
+       "preset": null,
+       "perSheet": 8,
+       "bleed": 2,
+       "bleedModel": "inside",
+       "rotate": true,
+       "qty": 0
+      },
+      "copies": null
+     }
+    ],
+    "manual": {
+     "sheets": 1,
+     "items": [
+      {
+       "artwork": "a1",
+       "sheet": 0,
+       "x": 10,
+       "y": 10,
+       "rotation": 0
+      }
+     ]
+    }
+   },
+   "layout": {
+    "sheet": {
+     "size": {
+      "w": 320,
+      "h": 450,
+      "preset": "SRA3"
+     },
+     "orientation": "landscape",
+     "margin": 5,
+     "background": "#FFEEDD"
+    },
+    "spacing": {
+     "gapX": 0,
+     "gapY": 2,
+     "center": false
+    },
+    "grid": {
+     "sizing": "fixed",
+     "w": 85,
+     "h": 55,
+     "preset": "Business card (EU)",
+     "perSheet": 8,
+     "bleed": 3,
+     "bleedModel": "around",
+     "rotate": false
+    },
+    "copies": {
+     "mode": "fill",
+     "n": 1
+    },
+    "marks": {
+     "outer": {
+      "enabled": true,
+      "style": "edge",
+      "offset": 3,
+      "length": 4
+     },
+     "inner": {
+      "enabled": true,
+      "size": 5
+     },
+     "weight": 0.5,
+     "color": "auto",
+     "outline": true
+    }
+   },
+   "expected": {
+    "apiVersion": "1.0",
+    "sheet": {
+     "size": {
+      "w": 320,
+      "h": 450,
+      "preset": "SRA3"
+     },
+     "orientation": "landscape",
+     "margin": 5,
+     "background": "#FFEEDD"
+    },
+    "spacing": {
+     "gapX": 0,
+     "gapY": 2,
+     "center": false
+    },
+    "grid": {
+     "sizing": "fixed",
+     "w": 85,
+     "h": 55,
+     "preset": "Business card (EU)",
+     "perSheet": 8,
+     "bleed": 3,
+     "bleedModel": "around",
+     "rotate": false
+    },
+    "copies": {
+     "mode": "fill",
+     "n": 1
+    },
+    "marks": {
+     "outer": {
+      "enabled": true,
+      "style": "edge",
+      "offset": 3,
+      "length": 4
+     },
+     "inner": {
+      "enabled": true,
+      "size": 5
+     },
+     "weight": 0.5,
+     "color": "auto",
+     "outline": true
+    },
+    "artwork": [
+     {
+      "id": "a1",
+      "name": "Card",
+      "source": {
+       "path": "card.pdf",
+       "page": 1
+      },
+      "fit": "contain",
+      "override": null,
+      "copies": 4
+     },
+     {
+      "id": "a2",
+      "name": "Sticker",
+      "source": {
+       "path": "sticker.png"
+      },
+      "fit": "cover",
+      "override": {
+       "sizing": "fixed",
+       "w": 60,
+       "h": 60,
+       "preset": null,
+       "perSheet": 8,
+       "bleed": 2,
+       "bleedModel": "inside",
+       "rotate": true,
+       "qty": 0
+      },
+      "copies": null
+     }
+    ],
+    "manual": null
+   }
+  },
+  {
+   "name": "keeps page groups; the project's own grid and copies still change",
+   "project": {
+    "apiVersion": "1.0",
+    "sheet": {
+     "size": {
+      "w": 210,
+      "h": 297,
+      "preset": "A4"
+     },
+     "orientation": "portrait",
+     "margin": 10,
+     "background": null
+    },
+    "spacing": {
+     "gapX": 4,
+     "gapY": 4,
+     "center": true
+    },
+    "grid": {
+     "sizing": "fixed",
+     "w": 85,
+     "h": 55,
+     "preset": null,
+     "perSheet": 8,
+     "bleed": 0,
+     "bleedModel": "inside",
+     "rotate": true
+    },
+    "copies": {
+     "mode": "auto",
+     "n": 1
+    },
+    "marks": {
+     "outer": {
+      "enabled": true,
+      "style": "item",
+      "offset": 2,
+      "length": 5
+     },
+     "inner": {
+      "enabled": false,
+      "size": 6
+     },
+     "weight": 0.25,
+     "color": "#000000",
+     "outline": false
+    },
+    "artwork": [
+     {
+      "id": "a1",
+      "name": "Card",
+      "source": {
+       "path": "card.pdf",
+       "page": 1
+      },
+      "fit": "contain",
+      "override": null,
+      "copies": 4
+     },
+     {
+      "id": "a2",
+      "name": "Sticker",
+      "source": {
+       "path": "sticker.png"
+      },
+      "fit": "cover",
+      "override": {
+       "sizing": "fixed",
+       "w": 60,
+       "h": 60,
+       "preset": null,
+       "perSheet": 8,
+       "bleed": 2,
+       "bleedModel": "inside",
+       "rotate": true,
+       "qty": 0
+      },
+      "copies": null
+     }
+    ],
+    "manual": null,
+    "pageGroups": [
+     {
+      "name": "Cards",
+      "grid": {
+       "sizing": "fixed",
+       "w": 85,
+       "h": 55,
+       "preset": null,
+       "perSheet": 8,
+       "bleed": 0,
+       "bleedModel": "inside",
+       "rotate": true
+      },
+      "copies": {
+       "mode": "exact",
+       "n": 10
+      },
+      "artwork": [
+       "a1"
+      ]
+     }
+    ]
+   },
+   "layout": {
+    "sheet": {
+     "size": {
+      "w": 320,
+      "h": 450,
+      "preset": "SRA3"
+     },
+     "orientation": "landscape",
+     "margin": 5,
+     "background": "#FFEEDD"
+    },
+    "spacing": {
+     "gapX": 0,
+     "gapY": 2,
+     "center": false
+    },
+    "grid": {
+     "sizing": "fixed",
+     "w": 85,
+     "h": 55,
+     "preset": "Business card (EU)",
+     "perSheet": 8,
+     "bleed": 3,
+     "bleedModel": "around",
+     "rotate": false
+    },
+    "copies": {
+     "mode": "fill",
+     "n": 1
+    },
+    "marks": {
+     "outer": {
+      "enabled": true,
+      "style": "edge",
+      "offset": 3,
+      "length": 4
+     },
+     "inner": {
+      "enabled": true,
+      "size": 5
+     },
+     "weight": 0.5,
+     "color": "auto",
+     "outline": true
+    }
+   },
+   "expected": {
+    "apiVersion": "1.0",
+    "sheet": {
+     "size": {
+      "w": 320,
+      "h": 450,
+      "preset": "SRA3"
+     },
+     "orientation": "landscape",
+     "margin": 5,
+     "background": "#FFEEDD"
+    },
+    "spacing": {
+     "gapX": 0,
+     "gapY": 2,
+     "center": false
+    },
+    "grid": {
+     "sizing": "fixed",
+     "w": 85,
+     "h": 55,
+     "preset": "Business card (EU)",
+     "perSheet": 8,
+     "bleed": 3,
+     "bleedModel": "around",
+     "rotate": false
+    },
+    "copies": {
+     "mode": "fill",
+     "n": 1
+    },
+    "marks": {
+     "outer": {
+      "enabled": true,
+      "style": "edge",
+      "offset": 3,
+      "length": 4
+     },
+     "inner": {
+      "enabled": true,
+      "size": 5
+     },
+     "weight": 0.5,
+     "color": "auto",
+     "outline": true
+    },
+    "artwork": [
+     {
+      "id": "a1",
+      "name": "Card",
+      "source": {
+       "path": "card.pdf",
+       "page": 1
+      },
+      "fit": "contain",
+      "override": null,
+      "copies": 4
+     },
+     {
+      "id": "a2",
+      "name": "Sticker",
+      "source": {
+       "path": "sticker.png"
+      },
+      "fit": "cover",
+      "override": {
+       "sizing": "fixed",
+       "w": 60,
+       "h": 60,
+       "preset": null,
+       "perSheet": 8,
+       "bleed": 2,
+       "bleedModel": "inside",
+       "rotate": true,
+       "qty": 0
+      },
+      "copies": null
+     }
+    ],
+    "manual": null,
+    "pageGroups": [
+     {
+      "name": "Cards",
+      "grid": {
+       "sizing": "fixed",
+       "w": 85,
+       "h": 55,
+       "preset": null,
+       "perSheet": 8,
+       "bleed": 0,
+       "bleedModel": "inside",
+       "rotate": true
+      },
+      "copies": {
+       "mode": "exact",
+       "n": 10
+      },
+      "artwork": [
+       "a1"
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "defaultLayout": [
+  {
+   "name": "no store: Standard",
+   "store": {
+    "apiVersion": "1.0",
+    "sheets": [],
+    "artwork": []
+   },
+   "expected": "Standard"
+  },
+  {
+   "name": "a user layout, named in another case",
+   "store": {
+    "apiVersion": "1.0",
+    "sheets": [],
+    "artwork": [],
+    "layouts": [
+     {
+      "name": "Cards",
+      "layout": {
+       "sheet": {
+        "size": {
+         "w": 320,
+         "h": 450,
+         "preset": "SRA3"
+        },
+        "orientation": "landscape",
+        "margin": 5,
+        "background": "#FFEEDD"
+       },
+       "spacing": {
+        "gapX": 0,
+        "gapY": 2,
+        "center": false
+       },
+       "grid": {
+        "sizing": "fixed",
+        "w": 85,
+        "h": 55,
+        "preset": "Business card (EU)",
+        "perSheet": 8,
+        "bleed": 3,
+        "bleedModel": "around",
+        "rotate": false
+       },
+       "copies": {
+        "mode": "fill",
+        "n": 1
+       },
+       "marks": {
+        "outer": {
+         "enabled": true,
+         "style": "edge",
+         "offset": 3,
+         "length": 4
+        },
+        "inner": {
+         "enabled": true,
+         "size": 5
+        },
+        "weight": 0.5,
+        "color": "auto",
+        "outline": true
+       }
+      }
+     }
+    ],
+    "defaultLayout": "cards"
+   },
+   "expected": "Cards"
+  },
+  {
+   "name": "names no layout: Standard",
+   "store": {
+    "apiVersion": "1.0",
+    "sheets": [],
+    "artwork": [],
+    "layouts": [
+     {
+      "name": "Cards",
+      "layout": {
+       "sheet": {
+        "size": {
+         "w": 320,
+         "h": 450,
+         "preset": "SRA3"
+        },
+        "orientation": "landscape",
+        "margin": 5,
+        "background": "#FFEEDD"
+       },
+       "spacing": {
+        "gapX": 0,
+        "gapY": 2,
+        "center": false
+       },
+       "grid": {
+        "sizing": "fixed",
+        "w": 85,
+        "h": 55,
+        "preset": "Business card (EU)",
+        "perSheet": 8,
+        "bleed": 3,
+        "bleedModel": "around",
+        "rotate": false
+       },
+       "copies": {
+        "mode": "fill",
+        "n": 1
+       },
+       "marks": {
+        "outer": {
+         "enabled": true,
+         "style": "edge",
+         "offset": 3,
+         "length": 4
+        },
+        "inner": {
+         "enabled": true,
+         "size": 5
+        },
+        "weight": 0.5,
+        "color": "auto",
+        "outline": true
+       }
+      }
+     }
+    ],
+    "defaultLayout": "Gone"
+   },
+   "expected": "Standard"
+  },
+  {
+   "name": "a user layout named like a built-in wins",
+   "store": {
+    "apiVersion": "1.0",
+    "sheets": [],
+    "artwork": [],
+    "layouts": [
+     {
+      "name": "standard",
+      "layout": {
+       "sheet": {
+        "size": {
+         "w": 320,
+         "h": 450,
+         "preset": "SRA3"
+        },
+        "orientation": "landscape",
+        "margin": 5,
+        "background": "#FFEEDD"
+       },
+       "spacing": {
+        "gapX": 0,
+        "gapY": 2,
+        "center": false
+       },
+       "grid": {
+        "sizing": "fixed",
+        "w": 85,
+        "h": 55,
+        "preset": "Business card (EU)",
+        "perSheet": 8,
+        "bleed": 3,
+        "bleedModel": "around",
+        "rotate": false
+       },
+       "copies": {
+        "mode": "fill",
+        "n": 1
+       },
+       "marks": {
+        "outer": {
+         "enabled": true,
+         "style": "edge",
+         "offset": 3,
+         "length": 4
+        },
+        "inner": {
+         "enabled": true,
+         "size": 5
+        },
+        "weight": 0.5,
+        "color": "auto",
+        "outline": true
+       }
+      }
+     }
+    ],
+    "defaultLayout": "Standard"
+   },
+   "expected": "standard",
+   "expectedLayout": {
+    "sheet": {
+     "size": {
+      "w": 320,
+      "h": 450,
+      "preset": "SRA3"
+     },
+     "orientation": "landscape",
+     "margin": 5,
+     "background": "#FFEEDD"
+    },
+    "spacing": {
+     "gapX": 0,
+     "gapY": 2,
+     "center": false
+    },
+    "grid": {
+     "sizing": "fixed",
+     "w": 85,
+     "h": 55,
+     "preset": "Business card (EU)",
+     "perSheet": 8,
+     "bleed": 3,
+     "bleedModel": "around",
+     "rotate": false
+    },
+    "copies": {
+     "mode": "fill",
+     "n": 1
+    },
+    "marks": {
+     "outer": {
+      "enabled": true,
+      "style": "edge",
+      "offset": 3,
+      "length": 4
+     },
+     "inner": {
+      "enabled": true,
+      "size": 5
+     },
+     "weight": 0.5,
+     "color": "auto",
+     "outline": true
+    }
+   }
+  }
+ ],
+ "merge": [
+  {
+   "name": "same name replaced, others added, store's default kept",
+   "store": {
+    "apiVersion": "1.0",
+    "sheets": [],
+    "artwork": [],
+    "layouts": [
+     {
+      "name": "Cards",
+      "layout": {
+       "sheet": {
+        "size": {
+         "w": 210,
+         "h": 297,
+         "preset": "A4"
+        },
+        "orientation": "portrait",
+        "margin": 10,
+        "background": null
+       },
+       "spacing": {
+        "gapX": 4,
+        "gapY": 4,
+        "center": true
+       },
+       "grid": {
+        "sizing": "fixed",
+        "w": 85,
+        "h": 55,
+        "preset": null,
+        "perSheet": 8,
+        "bleed": 0,
+        "bleedModel": "inside",
+        "rotate": true
+       },
+       "copies": {
+        "mode": "auto",
+        "n": 1
+       },
+       "marks": {
+        "outer": {
+         "enabled": true,
+         "style": "item",
+         "offset": 2,
+         "length": 5
+        },
+        "inner": {
+         "enabled": false,
+         "size": 6
+        },
+        "weight": 0.25,
+        "color": "#000000",
+        "outline": false
+       }
+      }
+     },
+     {
+      "name": "Mine",
+      "layout": {
+       "sheet": {
+        "size": {
+         "w": 210,
+         "h": 297,
+         "preset": "A4"
+        },
+        "orientation": "portrait",
+        "margin": 10,
+        "background": null
+       },
+       "spacing": {
+        "gapX": 4,
+        "gapY": 4,
+        "center": true
+       },
+       "grid": {
+        "sizing": "fixed",
+        "w": 85,
+        "h": 55,
+        "preset": null,
+        "perSheet": 8,
+        "bleed": 0,
+        "bleedModel": "inside",
+        "rotate": true
+       },
+       "copies": {
+        "mode": "auto",
+        "n": 1
+       },
+       "marks": {
+        "outer": {
+         "enabled": true,
+         "style": "item",
+         "offset": 2,
+         "length": 5
+        },
+        "inner": {
+         "enabled": false,
+         "size": 6
+        },
+        "weight": 0.25,
+        "color": "#000000",
+        "outline": false
+       }
+      }
+     }
+    ],
+    "defaultLayout": "Mine"
+   },
+   "file": {
+    "apiVersion": "1.0",
+    "sheets": [],
+    "artwork": [],
+    "layouts": [
+     {
+      "name": "cards",
+      "layout": {
+       "sheet": {
+        "size": {
+         "w": 320,
+         "h": 450,
+         "preset": "SRA3"
+        },
+        "orientation": "landscape",
+        "margin": 5,
+        "background": "#FFEEDD"
+       },
+       "spacing": {
+        "gapX": 0,
+        "gapY": 2,
+        "center": false
+       },
+       "grid": {
+        "sizing": "fixed",
+        "w": 85,
+        "h": 55,
+        "preset": "Business card (EU)",
+        "perSheet": 8,
+        "bleed": 3,
+        "bleedModel": "around",
+        "rotate": false
+       },
+       "copies": {
+        "mode": "fill",
+        "n": 1
+       },
+       "marks": {
+        "outer": {
+         "enabled": true,
+         "style": "edge",
+         "offset": 3,
+         "length": 4
+        },
+        "inner": {
+         "enabled": true,
+         "size": 5
+        },
+        "weight": 0.5,
+        "color": "auto",
+        "outline": true
+       }
+      }
+     },
+     {
+      "name": "New",
+      "layout": {
+       "sheet": {
+        "size": {
+         "w": 320,
+         "h": 450,
+         "preset": "SRA3"
+        },
+        "orientation": "landscape",
+        "margin": 5,
+        "background": "#FFEEDD"
+       },
+       "spacing": {
+        "gapX": 0,
+        "gapY": 2,
+        "center": false
+       },
+       "grid": {
+        "sizing": "fixed",
+        "w": 85,
+        "h": 55,
+        "preset": "Business card (EU)",
+        "perSheet": 8,
+        "bleed": 3,
+        "bleedModel": "around",
+        "rotate": false
+       },
+       "copies": {
+        "mode": "fill",
+        "n": 1
+       },
+       "marks": {
+        "outer": {
+         "enabled": true,
+         "style": "edge",
+         "offset": 3,
+         "length": 4
+        },
+        "inner": {
+         "enabled": true,
+         "size": 5
+        },
+        "weight": 0.5,
+        "color": "auto",
+        "outline": true
+       }
+      }
+     }
+    ],
+    "defaultLayout": "New"
+   },
+   "replace": false,
+   "expected": {
+    "layouts": [
+     {
+      "name": "cards",
+      "layout": {
+       "sheet": {
+        "size": {
+         "w": 320,
+         "h": 450,
+         "preset": "SRA3"
+        },
+        "orientation": "landscape",
+        "margin": 5,
+        "background": "#FFEEDD"
+       },
+       "spacing": {
+        "gapX": 0,
+        "gapY": 2,
+        "center": false
+       },
+       "grid": {
+        "sizing": "fixed",
+        "w": 85,
+        "h": 55,
+        "preset": "Business card (EU)",
+        "perSheet": 8,
+        "bleed": 3,
+        "bleedModel": "around",
+        "rotate": false
+       },
+       "copies": {
+        "mode": "fill",
+        "n": 1
+       },
+       "marks": {
+        "outer": {
+         "enabled": true,
+         "style": "edge",
+         "offset": 3,
+         "length": 4
+        },
+        "inner": {
+         "enabled": true,
+         "size": 5
+        },
+        "weight": 0.5,
+        "color": "auto",
+        "outline": true
+       }
+      }
+     },
+     {
+      "name": "Mine",
+      "layout": {
+       "sheet": {
+        "size": {
+         "w": 210,
+         "h": 297,
+         "preset": "A4"
+        },
+        "orientation": "portrait",
+        "margin": 10,
+        "background": null
+       },
+       "spacing": {
+        "gapX": 4,
+        "gapY": 4,
+        "center": true
+       },
+       "grid": {
+        "sizing": "fixed",
+        "w": 85,
+        "h": 55,
+        "preset": null,
+        "perSheet": 8,
+        "bleed": 0,
+        "bleedModel": "inside",
+        "rotate": true
+       },
+       "copies": {
+        "mode": "auto",
+        "n": 1
+       },
+       "marks": {
+        "outer": {
+         "enabled": true,
+         "style": "item",
+         "offset": 2,
+         "length": 5
+        },
+        "inner": {
+         "enabled": false,
+         "size": 6
+        },
+        "weight": 0.25,
+        "color": "#000000",
+        "outline": false
+       }
+      }
+     },
+     {
+      "name": "New",
+      "layout": {
+       "sheet": {
+        "size": {
+         "w": 320,
+         "h": 450,
+         "preset": "SRA3"
+        },
+        "orientation": "landscape",
+        "margin": 5,
+        "background": "#FFEEDD"
+       },
+       "spacing": {
+        "gapX": 0,
+        "gapY": 2,
+        "center": false
+       },
+       "grid": {
+        "sizing": "fixed",
+        "w": 85,
+        "h": 55,
+        "preset": "Business card (EU)",
+        "perSheet": 8,
+        "bleed": 3,
+        "bleedModel": "around",
+        "rotate": false
+       },
+       "copies": {
+        "mode": "fill",
+        "n": 1
+       },
+       "marks": {
+        "outer": {
+         "enabled": true,
+         "style": "edge",
+         "offset": 3,
+         "length": 4
+        },
+        "inner": {
+         "enabled": true,
+         "size": 5
+        },
+        "weight": 0.5,
+        "color": "auto",
+        "outline": true
+       }
+      }
+     }
+    ],
+    "defaultLayout": "Mine"
+   }
+  },
+  {
+   "name": "no default in the store: the file's is taken",
+   "store": {
+    "apiVersion": "1.0",
+    "sheets": [],
+    "artwork": []
+   },
+   "file": {
+    "apiVersion": "1.0",
+    "sheets": [],
+    "artwork": [],
+    "layouts": [
+     {
+      "name": "New",
+      "layout": {
+       "sheet": {
+        "size": {
+         "w": 320,
+         "h": 450,
+         "preset": "SRA3"
+        },
+        "orientation": "landscape",
+        "margin": 5,
+        "background": "#FFEEDD"
+       },
+       "spacing": {
+        "gapX": 0,
+        "gapY": 2,
+        "center": false
+       },
+       "grid": {
+        "sizing": "fixed",
+        "w": 85,
+        "h": 55,
+        "preset": "Business card (EU)",
+        "perSheet": 8,
+        "bleed": 3,
+        "bleedModel": "around",
+        "rotate": false
+       },
+       "copies": {
+        "mode": "fill",
+        "n": 1
+       },
+       "marks": {
+        "outer": {
+         "enabled": true,
+         "style": "edge",
+         "offset": 3,
+         "length": 4
+        },
+        "inner": {
+         "enabled": true,
+         "size": 5
+        },
+        "weight": 0.5,
+        "color": "auto",
+        "outline": true
+       }
+      }
+     }
+    ],
+    "defaultLayout": "New"
+   },
+   "replace": false,
+   "expected": {
+    "layouts": [
+     {
+      "name": "New",
+      "layout": {
+       "sheet": {
+        "size": {
+         "w": 320,
+         "h": 450,
+         "preset": "SRA3"
+        },
+        "orientation": "landscape",
+        "margin": 5,
+        "background": "#FFEEDD"
+       },
+       "spacing": {
+        "gapX": 0,
+        "gapY": 2,
+        "center": false
+       },
+       "grid": {
+        "sizing": "fixed",
+        "w": 85,
+        "h": 55,
+        "preset": "Business card (EU)",
+        "perSheet": 8,
+        "bleed": 3,
+        "bleedModel": "around",
+        "rotate": false
+       },
+       "copies": {
+        "mode": "fill",
+        "n": 1
+       },
+       "marks": {
+        "outer": {
+         "enabled": true,
+         "style": "edge",
+         "offset": 3,
+         "length": 4
+        },
+        "inner": {
+         "enabled": true,
+         "size": 5
+        },
+        "weight": 0.5,
+        "color": "auto",
+        "outline": true
+       }
+      }
+     }
+    ],
+    "defaultLayout": "New"
+   }
+  },
+  {
+   "name": "replace takes the file as it is",
+   "store": {
+    "apiVersion": "1.0",
+    "sheets": [],
+    "artwork": [],
+    "layouts": [
+     {
+      "name": "Mine",
+      "layout": {
+       "sheet": {
+        "size": {
+         "w": 210,
+         "h": 297,
+         "preset": "A4"
+        },
+        "orientation": "portrait",
+        "margin": 10,
+        "background": null
+       },
+       "spacing": {
+        "gapX": 4,
+        "gapY": 4,
+        "center": true
+       },
+       "grid": {
+        "sizing": "fixed",
+        "w": 85,
+        "h": 55,
+        "preset": null,
+        "perSheet": 8,
+        "bleed": 0,
+        "bleedModel": "inside",
+        "rotate": true
+       },
+       "copies": {
+        "mode": "auto",
+        "n": 1
+       },
+       "marks": {
+        "outer": {
+         "enabled": true,
+         "style": "item",
+         "offset": 2,
+         "length": 5
+        },
+        "inner": {
+         "enabled": false,
+         "size": 6
+        },
+        "weight": 0.25,
+        "color": "#000000",
+        "outline": false
+       }
+      }
+     }
+    ],
+    "defaultLayout": "Mine"
+   },
+   "file": {
+    "apiVersion": "1.0",
+    "sheets": [],
+    "artwork": [],
+    "layouts": [
+     {
+      "name": "New",
+      "layout": {
+       "sheet": {
+        "size": {
+         "w": 320,
+         "h": 450,
+         "preset": "SRA3"
+        },
+        "orientation": "landscape",
+        "margin": 5,
+        "background": "#FFEEDD"
+       },
+       "spacing": {
+        "gapX": 0,
+        "gapY": 2,
+        "center": false
+       },
+       "grid": {
+        "sizing": "fixed",
+        "w": 85,
+        "h": 55,
+        "preset": "Business card (EU)",
+        "perSheet": 8,
+        "bleed": 3,
+        "bleedModel": "around",
+        "rotate": false
+       },
+       "copies": {
+        "mode": "fill",
+        "n": 1
+       },
+       "marks": {
+        "outer": {
+         "enabled": true,
+         "style": "edge",
+         "offset": 3,
+         "length": 4
+        },
+        "inner": {
+         "enabled": true,
+         "size": 5
+        },
+        "weight": 0.5,
+        "color": "auto",
+        "outline": true
+       }
+      }
+     }
+    ]
+   },
+   "replace": true,
+   "expected": {
+    "layouts": [
+     {
+      "name": "New",
+      "layout": {
+       "sheet": {
+        "size": {
+         "w": 320,
+         "h": 450,
+         "preset": "SRA3"
+        },
+        "orientation": "landscape",
+        "margin": 5,
+        "background": "#FFEEDD"
+       },
+       "spacing": {
+        "gapX": 0,
+        "gapY": 2,
+        "center": false
+       },
+       "grid": {
+        "sizing": "fixed",
+        "w": 85,
+        "h": 55,
+        "preset": "Business card (EU)",
+        "perSheet": 8,
+        "bleed": 3,
+        "bleedModel": "around",
+        "rotate": false
+       },
+       "copies": {
+        "mode": "fill",
+        "n": 1
+       },
+       "marks": {
+        "outer": {
+         "enabled": true,
+         "style": "edge",
+         "offset": 3,
+         "length": 4
+        },
+        "inner": {
+         "enabled": true,
+         "size": 5
+        },
+        "weight": 0.5,
+        "color": "auto",
+        "outline": true
+       }
+      }
+     }
+    ]
+   }
+  }
+ ]
+}

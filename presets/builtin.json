@@ -168,5 +168,56 @@
       "w": 70,
       "h": 70
     }
+  ],
+  "layouts": [
+    {
+      "name": "Standard",
+      "layout": {
+        "sheet": {
+          "size": {
+            "w": 210,
+            "h": 297,
+            "preset": "A4"
+          },
+          "orientation": "portrait",
+          "margin": 10,
+          "background": null
+        },
+        "spacing": {
+          "gapX": 4,
+          "gapY": 4,
+          "center": true
+        },
+        "grid": {
+          "sizing": "fixed",
+          "w": 85,
+          "h": 55,
+          "preset": null,
+          "perSheet": 8,
+          "bleed": 0,
+          "bleedModel": "inside",
+          "rotate": true
+        },
+        "copies": {
+          "mode": "auto",
+          "n": 1
+        },
+        "marks": {
+          "outer": {
+            "enabled": true,
+            "style": "item",
+            "offset": 2,
+            "length": 5
+          },
+          "inner": {
+            "enabled": false,
+            "size": 6
+          },
+          "weight": 0.25,
+          "color": "#000000",
+          "outline": false
+        }
+      }
+    }
   ]
 }
