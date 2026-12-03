@@ -1376,6 +1376,46 @@
      }
     ]
    }
+  },
+  {
+   "name": "a file from before 1.0: favourites read as favorites, added after the store's",
+   "store": {
+    "apiVersion": "1.0",
+    "sheets": [],
+    "artwork": [],
+    "favorites": {
+     "sheets": [
+      "A4"
+     ],
+     "artwork": []
+    }
+   },
+   "file": {
+    "apiVersion": "1.0",
+    "sheets": [],
+    "artwork": [],
+    "favourites": {
+     "sheets": [
+      "A3",
+      "A4"
+     ],
+     "artwork": [
+      "Business card"
+     ]
+    }
+   },
+   "replace": false,
+   "expected": {
+    "favorites": {
+     "sheets": [
+      "A4",
+      "A3"
+     ],
+     "artwork": [
+      "Business card"
+     ]
+    }
+   }
   }
  ]
 }

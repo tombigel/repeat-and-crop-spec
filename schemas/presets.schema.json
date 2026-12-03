@@ -108,7 +108,30 @@
         }
       }
     },
+    "favorites": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "sheets": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          }
+        },
+        "artwork": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          }
+        }
+      }
+    },
     "favourites": {
+      "description": "The name of `favorites` before 1.0. Readers take it when `favorites` is absent; writers don't write it.",
       "type": "object",
       "additionalProperties": false,
       "properties": {

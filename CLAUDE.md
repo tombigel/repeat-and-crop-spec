@@ -9,13 +9,13 @@ This repo is the **source of truth** for Repeat & Crop (Mac app + CLI in `tombig
 - Run `python3 tools/check.py` (needs `pip install jsonschema` for full validation) before committing.
 - Lengths in mm, mark weight in pt, rounding 0.001 mm, test tolerance 0.01 mm.
 - Keep the spec precise: normative sections are step-by-step algorithms.
-- Text is US English (color, center, favorite, gray, millimeter, canceled). Names that are part of the API keep their spelling: the presets file's `favourites` key and `presets favourite|unfavourite`.
+- Text is US English (color, center, favorite, gray, millimeter, canceled). That includes the API (`favorites`, `presets favorite|unfavorite`); presets files from before 1.0 with `favourites` are still read.
 
 ## Status (1 Dec 2026)
 
 - API v1.0.0-draft: SPEC.md, 4 schemas, built-in presets, 12 fixtures (001 fill+rotation, 002 exact copies, 003 bleed inside edge-to-edge, 004 outer item marks, 005 fill round robin with override, 006 edge + inner marks, 007 warnings, 008 SVG warnings and dpi, 009 copies per artwork, 010 auto with own counts, 011 proportional bleed, 012 page groups) plus `fixtures/svg-natural-size.json` (SVG natural size and entity cases) and `fixtures/svg-checks.json` (SVG `warnings` and embedded image dpi).
 - SVG limits (§9 step 1, §13): 20 MB per SVG, internal entities expanded up to 1,000,000 characters, no parameter/external entities. `inspect` warns about text (`svg_text`) and removed content (`svg_content_removed`) and gives `imageDpi` for embedded JPEG/PNG images (§9 step 8).
-- UX-driven additions (1 Dec 2026): `sheet.background` (fills the printable area, §9), `artwork[].copies` (own count, §7.3), preset favorites (§11, `presets favourite|unfavourite`), CLI `--background`.
+- UX-driven additions (1 Dec 2026): `sheet.background` (fills the printable area, §9), `artwork[].copies` (own count, §7.3), preset favorites (§11, `presets favorite|unfavorite`), CLI `--background`.
 - Project packages (§4): `.repeatcrop` is JSON or a ZIP with `project.json` + `artwork/`; `packages/` holds good and broken packages (`cases.json`). `marks.color` can be `auto` (black or white per mark, §9).
 - Proportional bleed (§3, §6): `bleedProportional` on grid/override gives bleed per axis (`bx`, `by`, clamped to b/2…3b/2); layout items carry optional `bleedY` (top/bottom as placed); item marks use each axis's bleed; CLI `--bleed-proportional`.
 - Limits from the security review (§13): perSheet/copies/qty/own copies and manual.sheets ≤ 5,000, ≤ 100 page groups, names ≤ 256/80, images ≤ 400 MP in all, SVG entity nesting ≤ 64, SVG element nesting ≤ 1,000, ≤ 100,000 SVG instances after `use` expansion, embedded SVG images within the image limits, ≤ 1,000 artworks, url(#) references counted as instances, filters and non-JPEG/PNG data images removed, unique ids (no xml:id), XML tokens ≤ 8 MB, lengths ≤ 5,000 mm, no control characters in names, auto mark color sampling ≤ 64 MP per sheet.
