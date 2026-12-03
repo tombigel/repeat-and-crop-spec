@@ -417,7 +417,7 @@ All implementations MUST:
 - Never execute scripts from inputs: SVG `<script>`, `<foreignObject>`, event handlers and external references are ignored (§9); PDF actions and JavaScript are ignored.
 - Never fetch network resources referenced by inputs.
 - Resolve `source.path` relative to the project file and refuse paths that escape its folder (`..`, absolute paths) unless the user opened that file explicitly.
-- Make no network connections of their own, except the web app loading its own static assets.
+- Make no network connections of their own, except the web app loading its own static assets and, optionally, a visit counter: at most one request per page load to one counting service, carrying no cookies and nothing from the user's artwork, projects, settings or file names. Artwork and projects never leave the user's device.
 - Write output only where the user chose.
 
 ## 14. Not in v1
