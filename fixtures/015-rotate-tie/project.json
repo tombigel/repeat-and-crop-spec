@@ -1,0 +1,111 @@
+{
+  "apiVersion": "1.0",
+  "sheet": {
+    "size": {
+      "w": 210,
+      "h": 297,
+      "preset": "A4"
+    },
+    "orientation": "portrait",
+    "margin": 10
+  },
+  "spacing": {
+    "gapX": 0,
+    "gapY": 0,
+    "center": true
+  },
+  "grid": {
+    "sizing": "fixed",
+    "w": 85,
+    "h": 55,
+    "preset": null,
+    "perSheet": 8,
+    "bleed": 0,
+    "bleedModel": "inside",
+    "rotate": true
+  },
+  "copies": {
+    "mode": "fill",
+    "n": 1
+  },
+  "marks": {
+    "outer": {
+      "enabled": false,
+      "style": "item",
+      "offset": 2,
+      "length": 5
+    },
+    "inner": {
+      "enabled": false,
+      "size": 6
+    },
+    "weight": 0.25,
+    "color": "#000000",
+    "outline": false
+  },
+  "artwork": [
+    {
+      "id": "a1",
+      "name": "Landscape card",
+      "source": {
+        "path": "a1.pdf"
+      },
+      "fit": "cover",
+      "override": null,
+      "copies": null
+    },
+    {
+      "id": "a2",
+      "name": "Portrait card",
+      "source": {
+        "path": "a2.pdf"
+      },
+      "fit": "cover",
+      "override": null,
+      "copies": null
+    }
+  ],
+  "manual": null,
+  "pageGroups": [
+    {
+      "name": "Landscape size",
+      "grid": {
+        "sizing": "fixed",
+        "w": 130,
+        "h": 100,
+        "preset": null,
+        "perSheet": 8,
+        "bleed": 0,
+        "bleedModel": "inside",
+        "rotate": true
+      },
+      "copies": {
+        "mode": "fill",
+        "n": 1
+      },
+      "artwork": [
+        "a1"
+      ]
+    },
+    {
+      "name": "Portrait size",
+      "grid": {
+        "sizing": "fixed",
+        "w": 100,
+        "h": 130,
+        "preset": null,
+        "perSheet": 8,
+        "bleed": 0,
+        "bleedModel": "inside",
+        "rotate": true
+      },
+      "copies": {
+        "mode": "fill",
+        "n": 1
+      },
+      "artwork": [
+        "a2"
+      ]
+    }
+  ]
+}

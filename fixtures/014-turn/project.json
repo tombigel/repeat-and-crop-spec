@@ -1,0 +1,93 @@
+{
+  "apiVersion": "1.0",
+  "sheet": {
+    "size": {
+      "w": 210,
+      "h": 297,
+      "preset": "A4"
+    },
+    "orientation": "portrait",
+    "margin": 10
+  },
+  "spacing": {
+    "gapX": 4,
+    "gapY": 4,
+    "center": true
+  },
+  "grid": {
+    "sizing": "fixed",
+    "w": 100,
+    "h": 50,
+    "preset": null,
+    "perSheet": 8,
+    "bleed": 0,
+    "bleedModel": "inside",
+    "rotate": false
+  },
+  "copies": {
+    "mode": "exact",
+    "n": 1
+  },
+  "marks": {
+    "outer": {
+      "enabled": false,
+      "style": "item",
+      "offset": 2,
+      "length": 5
+    },
+    "inner": {
+      "enabled": false,
+      "size": 6
+    },
+    "weight": 0.25,
+    "color": "#000000",
+    "outline": false
+  },
+  "artwork": [
+    {
+      "id": "a1",
+      "name": "Photo a1",
+      "source": {
+        "path": "a1.jpg"
+      },
+      "fit": "cover",
+      "turn": 0,
+      "override": null,
+      "copies": null
+    },
+    {
+      "id": "a2",
+      "name": "Photo a2",
+      "source": {
+        "path": "a2.jpg"
+      },
+      "fit": "cover",
+      "turn": 90,
+      "override": null,
+      "copies": null
+    },
+    {
+      "id": "a3",
+      "name": "Photo a3",
+      "source": {
+        "path": "a3.jpg"
+      },
+      "fit": "cover",
+      "turn": 180,
+      "override": null,
+      "copies": null
+    },
+    {
+      "id": "a4",
+      "name": "Photo a4",
+      "source": {
+        "path": "a4.jpg"
+      },
+      "fit": "contain",
+      "turn": 270,
+      "override": null,
+      "copies": null
+    }
+  ],
+  "manual": null
+}

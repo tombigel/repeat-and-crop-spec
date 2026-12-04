@@ -1,0 +1,26 @@
+[
+  {
+    "id": "a1",
+    "kind": "raster",
+    "pixelWidth": 600,
+    "pixelHeight": 1200
+  },
+  {
+    "id": "a2",
+    "kind": "raster",
+    "pixelWidth": 600,
+    "pixelHeight": 1200
+  },
+  {
+    "id": "a3",
+    "kind": "raster",
+    "pixelWidth": 600,
+    "pixelHeight": 1200
+  },
+  {
+    "id": "a4",
+    "kind": "raster",
+    "pixelWidth": 300,
+    "pixelHeight": 600
+  }
+]

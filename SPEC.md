@@ -82,7 +82,7 @@ File extension: `.repeatcrop`. A project file is either this JSON document (UTF-
                "weight": 0.25, "color": "#000000", "outline": false },
   "artwork": [
     { "id": "a1", "name": "Card", "source": { "path": "card.pdf", "page": 1 },
-      "fit": "cover", "override": null, "copies": null }
+      "fit": "cover", "turn": 0, "override": null, "copies": null }
   ],
   "manual": null
 }
@@ -95,8 +95,9 @@ Field rules:
 - `sheet.background`: `null` (or absent), or a color `#RRGGBB` that fills the printable area under the artwork (§9), so gaps and the space around the items match artwork with solid edges.
 - `grid.sizing`: `fixed` | `fitN` | `fitNMax` (see §6). `grid.preset` is a label, like `sheet.size.preset`.
 - `copies.mode`: `auto` | `fill` | `exact` (see §7.3). `copies.n` is used by `exact`.
-- `artwork[].source`: `{ "path", "page"? }` relative to the project file, or `{ "data": base64, "type": MIME }` for a self-contained file. `page` is 1-based and only for PDF. In a package, a `path` names the archive entry with that name when there is one (the artwork is *embedded*); otherwise it is relative to the package file's folder (the artwork is *linked*).
+- `artwork[].source`: `{ "path", "page"? }` relative to the project file, or `{ "data": base64, "type": MIME }` for a self-contained file (`type` is informative: readers tell the format from the bytes, §5 *Artwork formats*). `page` is 1-based and only for PDF. In a package, a `path` names the archive entry with that name when there is one (the artwork is *embedded*); otherwise it is relative to the package file's folder (the artwork is *linked*).
 - `artwork[].fit`: `cover` (fills the artwork box, crops the image edges) or `contain` (whole image visible, centered, white elsewhere).
+- `artwork[].turn`: `0` (or absent, or `null`), `90`, `180` or `270`: the artwork is turned clockwise by that many degrees before anything else uses it, after its own EXIF orientation or PDF `/Rotate`. Its natural size (§9) is the turned size (90 and 270 swap width and height), so effective dpi (§6) and placement (§9) use it, and it is drawn turned. It does not change the layout: the artwork box stays the size the grid or override gives, and the layout's own quarter turn (§7.1) turns the box with the turned artwork inside it. Use it for a sideways photo, or for landscape art on a portrait card.
 - `artwork[].copies`: `null` (or absent), or a number ≥ 0: this artwork's own number of copies, used instead of `copies.mode` for it (§7.3). It applies only to an artwork without an override; an override has `qty`.
 - `artwork[].override`: `null` to use the grid, or an object with all grid fields plus `qty` to size this artwork alone. For `fixed`, `qty` is the number of copies (0 = fill the rest of the sheet); for `fitN`/`fitNMax`, `perSheet` applies and `qty` is ignored.
 - `marks.color`: `#RRGGBB`, or `auto`: each mark black or white, whichever stands out more from what is under it (§9).
@@ -117,11 +118,23 @@ All operations are pure and deterministic.
 | Operation | Input | Output |
 | --- | --- | --- |
 | `validate` | project | list of errors: schema violations, unknown artwork ids in `manual` or `pageGroups`, `manual` together with page groups, non-positive sizes, values over the §13 project limits, unsupported `apiVersion` |
-| `inspect` | artwork source | `ArtworkInfo`: `{ id, kind: "raster" \| "vector", pixelWidth?, pixelHeight?, pageWidth?, pageHeight?, imageDpi?, warnings? }`: JPEG and PNG are `raster` with their pixel size, PDF and SVG are `vector` with their natural size (§9) in mm as the page size; for SVG, `imageDpi` and `warnings` as §9 *SVG artwork* step 8 says |
+| `inspect` | artwork source | `ArtworkInfo`: `{ id, kind: "raster" \| "vector", pixelWidth?, pixelHeight?, pageWidth?, pageHeight?, imageDpi?, warnings? }`: JPEG, PNG and HEIF are `raster` with their pixel size, PDF and SVG are `vector` with their natural size (§9) in mm as the page size; for SVG, `imageDpi` and `warnings` as §9 *SVG artwork* step 8 says |
 | `resolve` | project + ArtworkInfo[] | per artwork: artwork box, trim box, bleed, rotate allowed, effective dpi (§6) |
 | `layout` | project + ArtworkInfo[] | `Layout` ([`schemas/layout.schema.json`](schemas/layout.schema.json)) |
 | `marks` | project + Layout | per sheet: list of segments `[x1, y1, x2, y2]` |
 | `render` | project + Layout + marks + sources | PDF bytes (§9) |
+
+**Artwork formats** (normative): a source's format is told from its first bytes, never from a file name or `source.type`:
+
+| Format | First bytes |
+| --- | --- |
+| PDF | `%PDF-` |
+| JPEG | `FF D8 FF` |
+| PNG | `89 50 4E 47 0D 0A 1A 0A` |
+| HEIF (HEIC) | bytes 4–7 are `ftyp` and bytes 8–11, the major brand, are one of `heic`, `heix`, `heim`, `heis`, `hevc`, `hevx`, `mif1`, `msf1` |
+| SVG | as §9 *SVG artwork* step 1 says |
+
+Anything else gets `load_failed`. For HEIF the artwork is the file's primary image; its other images (thumbnails, depth maps, burst frames) are ignored. Cases: [`fixtures/artwork-formats.json`](fixtures/artwork-formats.json).
 
 Warning codes (in `Layout.warnings`, each `{ code, artwork? }`):
 
@@ -160,7 +173,7 @@ When the artwork is rotated (§7.1), its boxes and its bleeds turn with it: plac
 
 If either trim dimension is ≤ 0, the artwork is skipped with `bleed_exceeds_size`.
 
-**Effective dpi:** with the artwork box in inches `(bw, bh)`:
+**Effective dpi:** with the artwork box in inches `(bw, bh)`, and the artwork's pixel size or natural size turned by its `turn` (§4: swapped for 90 and 270):
 
 - raster artwork of `(pw, ph)` pixels: `cover` → `min(pw/bw, ph/bh)`; `contain` → `max(pw/bw, ph/bh)` (the pixels per inch the image is drawn at, §9 *Placement*);
 - vector artwork with `imageDpi` and natural size `(iw, ih)` in inches: `imageDpi / k`, with `k` as in §9 *Placement* (`cover` → `max(bw/iw, bh/ih)`, `contain` → `min(bw/iw, bh/ih)`);
@@ -170,7 +183,7 @@ If either trim dimension is ≤ 0, the artwork is skipped with `bleed_exceeds_si
 
 ### 7.1 Orientation
 
-For each artwork, `count(w, h) = ⌊(AW + gx)/(w + gx)⌋ · ⌊(AH + gy)/(h + gy)⌋` using artwork boxes. The artwork is rotated 90° when `g.rotate` and `count(h, w) > count(w, h)`. All items of one artwork share its orientation. Rotation is clockwise: the image's top edge ends up on the right.
+For each artwork, `count(w, h) = ⌊(AW + gx)/(w + gx)⌋ · ⌊(AH + gy)/(h + gy)⌋` using artwork boxes. The artwork is rotated 90° when `g.rotate` and either `count(h, w) > count(w, h)`, or the counts are equal and the artwork box's shape doesn't match the printable area's: the box is landscape and the area portrait, or the box is portrait and the area landscape. A box or area is *landscape* when its width exceeds its height by more than 0.001 mm, *portrait* when its height exceeds its width by more than 0.001 mm, and square otherwise; a square box or area never turns on a tie. (So on a tie, portrait items go on portrait sheets and landscape items on landscape sheets; rotation never places fewer copies.) All items of one artwork share its orientation. Rotation is clockwise: the image's top edge ends up on the right.
 
 An artwork whose (oriented) artwork box exceeds `AW × AH` is skipped with `larger_than_printable`.
 
@@ -246,8 +259,8 @@ Marks are straight segments on trim lines. All items of one sheet are considered
 ## 9. Rendering the PDF
 
 - One page per sheet, in order; the MediaBox equals the sheet size exactly (W × H after orientation, converted to points: `pt = mm × 72 / 25.4`). The sheet's y axis points down, so a sheet point `(x, y)` in mm is `(x, H − y)` in PDF space, then scaled to points.
-- **No resampling:** JPEG data is embedded byte for byte (CMYK kept); PNG is embedded losslessly; PDF pages are placed as vector form XObjects; SVG is drawn as vector paths where the platform allows, otherwise rasterized as described under *SVG artwork*.
-- **Natural size** of an artwork: its pixel size for raster artwork, upright after its EXIF orientation; for PDF artwork, the page's CropBox (MediaBox when it has none) after its `/Rotate`; for SVG artwork, as defined under *SVG artwork*. Raster artwork is drawn upright as its EXIF orientation says; PDF artwork shows the CropBox region only.
+- **No resampling:** JPEG data is embedded byte for byte (CMYK kept); PNG is embedded losslessly; HEIF, which PDF can't hold as is, is decoded and embedded losslessly at its pixel size (Flate, its color profile kept), so the PDF holds exactly the decoded pixels and is larger than the HEIF file; PDF pages are placed as vector form XObjects; SVG is drawn as vector paths where the platform allows, otherwise rasterized as described under *SVG artwork*.
+- **Natural size** of an artwork: its pixel size for raster artwork, upright after its EXIF orientation (for HEIF, its `irot` and `imir` transforms, which platform decoders report as an EXIF orientation); for PDF artwork, the page's CropBox (MediaBox when it has none) after its `/Rotate`; for SVG artwork, as defined under *SVG artwork*; in each case then turned by the artwork's `turn` (§4). Raster artwork is drawn upright as its EXIF orientation says; PDF artwork shows the CropBox region only. An artwork with a `turn` is drawn turned clockwise by it within that natural size, before the placement below.
 - **Placement** of each item, in item order: let `(bw, bh)` be the item's artwork box before rotation (the placed box with w and h swapped back when rotation = 90) and `(iw, ih)` the natural size. With `cover`, `k = max(bw / iw, bh / ih)`; with `contain`, `k = min(bw / iw, bh / ih)`, and the artwork box is filled white first. The artwork is drawn at `iw·k × ih·k`, centered in the `bw × bh` box. For rotation 90 that box is turned a quarter turn clockwise onto the placed artwork box (the artwork's top edge ends up on the right). Drawing is clipped to the placed artwork box.
 - **Background:** when `sheet.background` is set, the printable area (the sheet inset by `margin`) is filled with it before any artwork is drawn.
 - **Marks** are vector strokes drawn above all artwork, with butt caps, in segment order. With `marks.outline`, all of the sheet's segments are drawn in white at 3× the weight first, then all of them in `marks.color`.
@@ -279,7 +292,7 @@ Marks are straight segments on trim lines. All items of one sheet are considered
 
 The PDF above (`pdf`) is the print output. An implementation MAY also offer the formats below; when it does, they follow these rules. Each takes a resolution `dpi`, a whole number from 72 to 1200 (default 300).
 
-- **`pdf-small`:** the same render, except that raster artwork (JPEG or PNG) with more pixels than it needs is scaled down first. For one artwork with pixel size `(pw, ph)` (upright after its EXIF orientation), each of its items needs the scale `s = max(bw·d / pw, bh·d / ph)`, where `(bw, bh)` is the item's artwork box (§7.5) in the artwork's own orientation (w and h swapped back for rotation 90) and `d = dpi / 25.4` px per mm; the artwork needs the largest `s` over its items. When that is below 1 / 1.1, the image is scaled to `round(pw·s) × round(ph·s)` pixels (upright), encoded as JPEG (as PNG when it has an alpha channel; quality is the implementation's choice), and used instead of the original only when it has fewer bytes. Vector artwork, PDF and SVG artwork, the background and the marks are unchanged. This is the only case where the no-resampling rule does not hold.
+- **`pdf-small`:** the same render, except that raster artwork (JPEG, PNG or HEIF) with more pixels than it needs is scaled down first. For one artwork with pixel size `(pw, ph)` (upright after its EXIF orientation, then turned by its `turn`), each of its items needs the scale `s = max(bw·d / pw, bh·d / ph)`, where `(bw, bh)` is the item's artwork box (§7.5) in the artwork's own orientation (w and h swapped back for rotation 90) and `d = dpi / 25.4` px per mm; the artwork needs the largest `s` over its items. When that is below 1 / 1.1, the image is scaled to `round(pw·s) × round(ph·s)` pixels (upright), encoded as JPEG (as PNG when it has an alpha channel; quality is the implementation's choice), and used instead of the original only when it has fewer bytes (HEIF: always, since the PDF holds it decoded). Vector artwork, PDF and SVG artwork, the background and the marks are unchanged. This is the only case where the no-resampling rule does not hold.
 - **`png`, `jpeg`, `tiff`:** one image per sheet, drawn from the `pdf` output at `dpi`: `round(W·dpi / 25.4) × round(H·dpi / 25.4)` pixels for a sheet of `W × H` mm (after orientation), sRGB, on white, with `dpi` recorded in the file. One sheet is written to the file as named; with several, sheet *n* goes to the name with `-n` before the extension (`sheets.png` → `sheets-1.png`, `sheets-2.png`, …).
 
 ## 10. CLI
@@ -293,7 +306,7 @@ repeatcrop --project job.repeatcrop.json [options] -o sheet.pdf
   --sheet A4|210x297     --landscape       --margin 10     --gap 4[,4]   --no-center
   --size 85x55 | --per-sheet 8 [--max 85x55]
   --bleed 3 [--bleed-around] [--bleed-proportional]   --no-rotate   --fit cover|contain
-  --copies auto|fill|N
+  --turn 0|90|180|270    --copies auto|fill|N
   --marks outer,inner|none   --mark-style item|edge   --mark-offset 2
   --mark-length 5   --cross-size 6   --mark-weight 0.25   --mark-color '#000'|auto
   --mark-outline          --background '#RRGGBB'|none
@@ -327,14 +340,14 @@ repeatcrop presets import FILE [--replace]
 - `--marks`: a comma list of `outer` and `inner`, or `none`. It replaces the enabled flags; the other mark options only change values.
 - `--mark-color` and `--background`: `#RGB` or `#RRGGBB`, stored as `#RRGGBB`; `--mark-color auto` sets `auto`; `--background none` sets `null`.
 - `--project` reads JSON or a package.
-- `--fit` applies to every artwork.
+- `--fit` applies to every artwork, and so does `--turn 0|90|180|270` (sets `artwork[].turn`).
 - `--size` sets `grid.sizing = fixed` and `grid.w × grid.h`. `--per-sheet N` sets `grid.perSheet = N` and `grid.sizing = fitN`; with `--max WxH`, `fitNMax` with `grid.w × grid.h` = the maximum. `--per-sheet` without `--max` takes `grid.w × grid.h` from the first artwork's natural size: its page size for vector artwork, its pixel size at 300 dpi for raster (`px × 25.4 / 300` mm). `--size` with `--per-sheet` is an error.
 - `--bleed` sets `grid.bleed`, and `grid.bleedModel = around` with `--bleed-around`, else `inside`. `--bleed-proportional` sets `grid.bleedProportional = true` (otherwise it stays as the project has it, `false` by default).
 - `--format` picks the output (§9.1; default `pdf`). `--dpi` sets its resolution (72–1200, default 300); it is ignored for `pdf`.
 
 **Layouts:** `--layout NAME` applies that layout preset (§11) to the starting project (the defaults below, or the `--project` file) before the other options, so options still change single values. Without `--layout` the CLI never uses the default layout: the same command gives the same output on any machine.
 
-**Defaults:** without `--project`, the project starts from these values, then the options apply: A4 portrait, margin 10, gaps 4 × 4, centered; grid `fixed` 85 × 55, `perSheet` 8, bleed 0 `inside`, rotate on; copies `auto`; outer marks on, `item` style, offset 2, length 5; inner marks off, size 6; weight 0.25 pt, `#000000`, no outline; no background; every artwork `cover` with no override and no own copies; `manual` null. With `--project`, the file's values are the start.
+**Defaults:** without `--project`, the project starts from these values, then the options apply: A4 portrait, margin 10, gaps 4 × 4, centered; grid `fixed` 85 × 55, `perSheet` 8, bleed 0 `inside`, rotate on; copies `auto`; outer marks on, `item` style, offset 2, length 5; inner marks off, size 6; weight 0.25 pt, `#000000`, no outline; no background; every artwork `cover`, turn 0, with no override and no own copies; `manual` null. With `--project`, the file's values are the start.
 
 **Artwork:** `ART...` are image or PDF files, given in order, with ids `a1`, `a2`… and the file name as `name`. With `--project`, `ART...` is an error. PDF artwork uses page 1. Each file is inspected (§5) before layout; a file that cannot be read gets `load_failed`.
 
@@ -401,6 +414,7 @@ An implementation conforms when, for every fixture:
 - warnings match by code and artwork, order ignored;
 - marks match as an unordered set of segments, each compared in either direction within 0.01 mm;
 - every case in `svg-natural-size.json` and `svg-checks.json` matches, for an implementation that accepts SVG artwork (see §13);
+- every case in `artwork-formats.json` is told apart as listed (a format the implementation doesn't accept counts as `null`);
 - every package in `packages/` is opened or refused as listed;
 - every case in `formats/cases.json` matches, for the formats it offers.
 
@@ -410,9 +424,9 @@ Both CLIs expose `--layout-json` and `--marks-json` so the suite can run against
 
 All implementations MUST:
 
-- Treat every input file (images, PDFs, SVGs, project files, presets files) as untrusted. Parse with platform decoders or well-maintained libraries; never load external XML entities or DTDs; enforce limits: 200 MB per file and 20 MB per SVG, the package rules of §4, 50,000 × 50,000 px per image and 400,000,000 px in all (width × height; an SVG's natural size counts in px), 500 pages per PDF, 1,000,000 characters of entity expansion per SVG and entity references nested at most 64 deep (§9 step 1), SVG elements nested at most 1,000 deep (deeper documents get `load_failed`; implementations must check this without recursing once per level), at most 100,000 element instances per SVG once every `use` is expanded (see §9 step 8), and images embedded in an SVG (`data:` JPEG or PNG) within the same per-image limits, at most 400,000,000 px together.
+- Treat every input file (images, including HEIF, PDFs, SVGs, project files, presets files) as untrusted. Parse with platform decoders or well-maintained libraries; never load external XML entities or DTDs; enforce limits: 200 MB per file and 20 MB per SVG, the package rules of §4, 50,000 × 50,000 px per image and 400,000,000 px in all (width × height; an SVG's natural size counts in px), 500 pages per PDF, 1,000,000 characters of entity expansion per SVG and entity references nested at most 64 deep (§9 step 1), SVG elements nested at most 1,000 deep (deeper documents get `load_failed`; implementations must check this without recursing once per level), at most 100,000 element instances per SVG once every `use` is expanded (see §9 step 8), and images embedded in an SVG (`data:` JPEG or PNG) within the same per-image limits, at most 400,000,000 px together.
 - Project limits, checked by `validate` (§5) so `layout` never loops or allocates without bound: lengths (margin, gaps, bleed, mark offset, length and cross size) from 0 to 5,000 mm and manual positions from −5,000 to 5,000 mm; artwork and page group names without control characters; at most 1,000 artworks; `perSheet`, `copies.n`, an override's `qty` and an artwork's own `copies` at most 5,000; `manual.sheets` at most 5,000; at most 100 page groups; artwork names at most 256 characters and page group names at most 80. The automatic mark color samples at least 2 pixels per mm (§9) but at most 64,000,000 pixels per sheet, lowering the density for very large sheets.
-- **Formats and limits are the most an implementation must handle.** An implementation MAY accept only JPEG, PNG and PDF artwork; SVG artwork then gets `load_failed` (§5), and it should say why (for example, "SVG isn't supported here"). An implementation MAY also set lower limits than those above (a smaller file size, fewer pixels or pages, fewer artworks per project), and refuses input over its own limits the same way, telling the user the limit. Projects stay the same on every implementation; only what a given implementation can open differs.
+- **Formats and limits are the most an implementation must handle.** An implementation MAY accept only JPEG, PNG and PDF artwork; HEIF and SVG artwork it doesn't accept then gets `load_failed` (§5), and it should say why (for example, "SVG isn't supported here" or "HEIC isn't supported here: export it as JPEG"). An implementation MAY also set lower limits than those above (a smaller file size, fewer pixels or pages, fewer artworks per project), and refuses input over its own limits the same way, telling the user the limit. Projects stay the same on every implementation; only what a given implementation can open differs.
 - Bound the cost of drawing. Input within every limit above can still be slow to draw (forms in a PDF that draw each other many times, very large content streams, heavy SVGs repeated thousands of times). Implementations MUST keep a slow drawing from hanging their interface and SHOULD read and test-draw each artwork apart from it (a worker, a helper process), with a time and memory budget. Artwork that exceeds the budget, or whose reading fails there, is refused like unreadable artwork: `load_failed` (§5). Budgets are the implementation's choice; they MUST accept ordinary artwork within the limits above.
 - Never execute scripts from inputs: SVG `<script>`, `<foreignObject>`, event handlers and external references are ignored (§9); PDF actions and JavaScript are ignored.
 - Never fetch network resources referenced by inputs.

@@ -1,0 +1,107 @@
+[
+  {
+    "name": "JPEG (JFIF)",
+    "hex": "ffd8ffe000104a46494600",
+    "format": "jpeg"
+  },
+  {
+    "name": "JPEG (Exif)",
+    "hex": "ffd8ffe1001845786966",
+    "format": "jpeg"
+  },
+  {
+    "name": "PNG",
+    "hex": "89504e470d0a1a0a0000000d49484452",
+    "format": "png"
+  },
+  {
+    "name": "PDF",
+    "text": "%PDF-1.7\n%âã\n",
+    "format": "pdf"
+  },
+  {
+    "name": "HEIC from an iPhone",
+    "hex": "000000246674797068656963000000006d6966314d6950726d6961664d69484268656963",
+    "format": "heif"
+  },
+  {
+    "name": "HEIF, major brand mif1",
+    "hex": "00000014667479706d6966310000000068656963",
+    "format": "heif"
+  },
+  {
+    "name": "HEIF burst, major brand msf1",
+    "hex": "00000018667479706d736631000000006d69663168656963",
+    "format": "heif"
+  },
+  {
+    "name": "HEIC 10-bit, heix",
+    "hex": "000000186674797068656978000000006d69663168656978",
+    "format": "heif"
+  },
+  {
+    "name": "HEVC image sequence, hevc",
+    "hex": "000000186674797068657663000000006d73663168657663",
+    "format": "heif"
+  },
+  {
+    "name": "HEIF, major brand heim",
+    "hex": "00000014667479706865696d000000006d696631",
+    "format": "heif"
+  },
+  {
+    "name": "HEIF, major brand heis",
+    "hex": "000000146674797068656973000000006d696631",
+    "format": "heif"
+  },
+  {
+    "name": "HEVC sequence, major brand hevx",
+    "hex": "000000146674797068657678000000006d736631",
+    "format": "heif"
+  },
+  {
+    "name": "AVIF: major brand avif, mif1 only compatible",
+    "hex": "000000186674797061766966000000006d6966316d696166",
+    "format": null
+  },
+  {
+    "name": "MP4 video",
+    "hex": "000000186674797069736f6d0000000069736f326d703431",
+    "format": null
+  },
+  {
+    "name": "Brand in the wrong case",
+    "hex": "000000146674797048454943000000006d696631",
+    "format": null
+  },
+  {
+    "name": "ftyp at the wrong offset",
+    "hex": "0000001800667479706865696300000000",
+    "format": null
+  },
+  {
+    "name": "Cut off inside the major brand",
+    "hex": "0000001866747970686569",
+    "format": null
+  },
+  {
+    "name": "GIF",
+    "text": "GIF89a\u0001\u0000\u0001\u0000",
+    "format": null
+  },
+  {
+    "name": "JPEG cut off after two bytes",
+    "hex": "ffd8",
+    "format": null
+  },
+  {
+    "name": "Empty",
+    "hex": "",
+    "format": null
+  },
+  {
+    "name": "SVG",
+    "text": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"10\" height=\"10\"/>",
+    "format": "svg"
+  }
+]

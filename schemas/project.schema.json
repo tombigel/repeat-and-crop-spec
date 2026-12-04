@@ -308,6 +308,8 @@
                     "enum": [
                       "image/png",
                       "image/jpeg",
+                      "image/heic",
+                      "image/heif",
                       "image/gif",
                       "image/webp",
                       "image/svg+xml",
@@ -328,6 +330,10 @@
               "cover",
               "contain"
             ]
+          },
+          "turn": {
+            "description": "Clockwise quarter turns of the artwork itself, in degrees (§4); absent or null = 0.",
+            "enum": [0, 90, 180, 270, null]
           },
           "override": {
             "oneOf": [

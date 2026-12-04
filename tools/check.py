@@ -114,6 +114,18 @@ for i, case in enumerate(checks):
     if not ok:
         problems.append(f"fixtures/svg-checks.json: case {i} is malformed")
 
+formats = load(ROOT / "fixtures" / "artwork-formats.json") or []
+for i, case in enumerate(formats):
+    ok = isinstance(case.get("name"), str) and (isinstance(case.get("hex"), str) != isinstance(case.get("text"), str)) and \
+        case.get("format") in ("jpeg", "png", "heif", "pdf", "svg", None) and "format" in case
+    if ok and "hex" in case:
+        try:
+            bytes.fromhex(case["hex"])
+        except ValueError:
+            ok = False
+    if not ok:
+        problems.append(f"fixtures/artwork-formats.json: case {i} is malformed")
+
 pk = load(ROOT / "packages" / "cases.json") or {}
 for case in pk.get("cases", []):
     if not (ROOT / "packages" / case.get("file", "")).exists() or not isinstance(case.get("ok"), bool):
