@@ -61,6 +61,10 @@
                 "bleedY": {
                   "type": "number",
                   "description": "Top and bottom bleed as placed, when it differs from bleed (left and right)."
+                },
+                "autoTurned": {
+                  "const": true,
+                  "description": "The artwork is turned a quarter turn to match its box (§6 Effective turn, step 2). Absent otherwise."
                 }
               }
             }

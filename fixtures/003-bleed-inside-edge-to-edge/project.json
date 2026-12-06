@@ -22,7 +22,8 @@
     "perSheet": 8,
     "bleed": 3,
     "bleedModel": "inside",
-    "rotate": true
+    "rotate": true,
+    "autoTurn": false
   },
   "copies": {
     "mode": "auto",

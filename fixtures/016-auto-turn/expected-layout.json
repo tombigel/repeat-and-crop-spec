@@ -1,0 +1,82 @@
+{
+  "sheets": [
+    {
+      "items": [
+        {
+          "artwork": "a1",
+          "x": 55,
+          "y": 18.5,
+          "w": 100,
+          "h": 40,
+          "bleed": 0,
+          "rotation": 0,
+          "autoTurned": true
+        },
+        {
+          "artwork": "a2",
+          "x": 55,
+          "y": 62.5,
+          "w": 100,
+          "h": 40,
+          "bleed": 0,
+          "rotation": 0
+        },
+        {
+          "artwork": "a3",
+          "x": 55,
+          "y": 106.5,
+          "w": 100,
+          "h": 40,
+          "bleed": 0,
+          "rotation": 0
+        },
+        {
+          "artwork": "a4",
+          "x": 55,
+          "y": 150.5,
+          "w": 100,
+          "h": 40,
+          "bleed": 0,
+          "rotation": 0
+        },
+        {
+          "artwork": "a6",
+          "x": 55,
+          "y": 194.5,
+          "w": 100,
+          "h": 40,
+          "bleed": 0,
+          "rotation": 0,
+          "autoTurned": true
+        },
+        {
+          "artwork": "a5",
+          "x": 55,
+          "y": 238.5,
+          "w": 100,
+          "h": 40,
+          "bleed": 0,
+          "rotation": 0
+        }
+      ]
+    }
+  ],
+  "warnings": [
+    {
+      "code": "low_dpi",
+      "artwork": "a3"
+    },
+    {
+      "code": "low_dpi",
+      "artwork": "a4"
+    },
+    {
+      "code": "low_dpi",
+      "artwork": "a5"
+    },
+    {
+      "code": "low_dpi",
+      "artwork": "a6"
+    }
+  ]
+}

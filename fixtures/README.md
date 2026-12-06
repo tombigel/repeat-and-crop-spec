@@ -19,6 +19,7 @@ One folder per case. See SPEC.md §12 for the file list and the pass rules.
 | `013-last-sheet-keeps-grid` | centring: a partly filled last sheet takes the full sheet's shift, so its items sit where the grid's first row is |
 | `014-turn` | `artwork[].turn`: effective dpi with the turned pixel size (90 and 270 swap, 180 doesn't), `cover` and `contain`; the layout is unchanged |
 | `015-rotate-tie` | §7.1 tie: equal counts turn a landscape box on a portrait area and keep a portrait one |
+| `016-auto-turn` | `autoTurn`: portrait artwork in a landscape box turned (`autoTurned`, dpi from the turned size, `cover` and `contain`); matching, square, own-`turn` and `autoTurn: false` artwork not turned; the layout is unchanged |
 
 `svg-natural-size.json` is not a folder: it lists SVG documents and the natural size (§9, *SVG artwork*) each must get, in mm rounded to 0.001, or `null` when the document gets `load_failed`. Values follow from 1 px = 25.4/96 mm, 1 pt = 25.4/72 mm and 1 pc = 25.4/6 mm; for example `viewBox="0 0 200 100"` alone is 200 × 100 px = 52.917 × 26.458 mm, and `width="300"` with that viewBox is 300 × 150 px = 79.375 × 39.688 mm.
 

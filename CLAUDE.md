@@ -27,6 +27,7 @@ This repo is the **source of truth** for Repeat & Crop (Mac app + CLI in `tombig
 - Tag `v1.0.0-draft.1` was created locally but never reached GitHub; push it if wanted.
 - The working Google-doc-style draft lives in Claude Docs ("Step & Repeat — Product Spec", renamed inside to Repeat & Crop); SPEC.md here supersedes it.
 - Turn, tie and HEIF (4 Dec 2026): `artwork[].turn` (0/90/180/270 clockwise, the artwork itself: natural size, dpi, drawing; layout unchanged; CLI `--turn`), fixture 014; §7.1 tie rule (equal counts → match the printable area's shape), fixture 015; §5 *Artwork formats* (first-byte sniffing, HEIF by `ftyp` major brand, primary image), HEIF embedded decoded and lossless (§9), always replaced in pdf-small, optional like SVG (§13); cases in `fixtures/artwork-formats.json`.
+- Auto turn (7 Dec 2026): `autoTurn` on grid, override and page group grid (absent = true): artwork with turn 0 whose shape (pixel/page size, 0.1%) differs from its unrotated artwork box's (0.001 mm), one landscape and the other portrait, gets effective turn 90 (§6 *Effective turn*), used for dpi, natural size, drawing and pdf-small; layout unchanged; items carry `autoTurned: true`; CLI `--no-auto-turn`; fixture 016; 003 and 014 set `autoTurn: false` to keep testing what they did.
 
 ## Next
 

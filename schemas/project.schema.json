@@ -156,6 +156,10 @@
         "bleedProportional": {
           "type": "boolean",
           "description": "Keep the size's proportions: bleed per axis (§6). Absent means false."
+        },
+        "autoTurn": {
+          "type": "boolean",
+          "description": "Turn artwork whose shape doesn't match its box a quarter turn (§6 Effective turn). Absent means true."
         }
       }
     },
@@ -404,6 +408,10 @@
                   "bleedProportional": {
                     "type": "boolean",
                     "description": "Keep the size's proportions: bleed per axis (§6). Absent means false."
+                  },
+                  "autoTurn": {
+                    "type": "boolean",
+                    "description": "Turn artwork whose shape doesn't match its box a quarter turn (§6 Effective turn). Absent means true."
                   }
                 }
               }
@@ -561,6 +569,10 @@
                   "bleedProportional": {
                     "type": "boolean",
                     "description": "Keep the size's proportions: bleed per axis (§6). Absent means false."
+                  },
+                  "autoTurn": {
+                    "type": "boolean",
+                    "description": "Turn artwork whose shape doesn't match its box a quarter turn (§6 Effective turn). Absent means true."
                   }
                 }
               },

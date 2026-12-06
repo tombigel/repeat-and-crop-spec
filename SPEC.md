@@ -64,6 +64,8 @@ Every placed copy (an **item**) is three nested boxes:
 
 **Proportional bleed** (`bleedProportional`, per grid or per override, default `false`): a uniform bleed changes the shape of a box that isn't square (a 10 × 20 box with 3 mm bleed inside cuts to 4 × 14, no longer 1 : 2). With `bleedProportional`, the longer side gets more bleed and the shorter side less, so the trim and the artwork box keep the size's proportions, within limits (§6): a 10 × 20 size with bleed 3 gets 2 on the left and right and 4 on the top and bottom.
 
+**Auto turn** (`autoTurn`, per grid or per override, default `true`): artwork whose shape doesn't match its box (a portrait photo in a landscape box, or a landscape one in a portrait box) is turned a quarter turn clockwise inside the box, so more of it shows: larger with `contain`, less cut off with `cover`. The layout doesn't change. Artwork with its own `turn` (§4) is never turned again. The rule is in §6 *Effective turn*.
+
 ## 4. Project document
 
 File extension: `.repeatcrop`. A project file is either this JSON document (UTF-8; `.repeatcrop.json` is also read) or a *project package*: a ZIP archive holding the JSON document as `project.json` and artwork files under `artwork/` (see *Project packages* below). Readers tell them apart by the first bytes: `PK\x03\x04` is a package, anything else is JSON. JSON Schema: [`schemas/project.schema.json`](schemas/project.schema.json). Example:
@@ -75,7 +77,7 @@ File extension: `.repeatcrop`. A project file is either this JSON document (UTF-
                "orientation": "portrait", "margin": 10, "background": null },
   "spacing": { "gapX": 4, "gapY": 4, "center": true },
   "grid":    { "sizing": "fixed", "w": 85, "h": 55, "preset": null, "perSheet": 8,
-               "bleed": 0, "bleedModel": "inside", "rotate": true },
+               "bleed": 0, "bleedModel": "inside", "rotate": true, "autoTurn": true },
   "copies":  { "mode": "auto", "n": 1 },
   "marks":   { "outer": { "enabled": true, "style": "item", "offset": 2, "length": 5 },
                "inner": { "enabled": false, "size": 6 },
@@ -94,10 +96,11 @@ Field rules:
 - `sheet.orientation`: `portrait` uses W = min(w, h), H = max(w, h); `landscape` uses W = max, H = min.
 - `sheet.background`: `null` (or absent), or a color `#RRGGBB` that fills the printable area under the artwork (§9), so gaps and the space around the items match artwork with solid edges.
 - `grid.sizing`: `fixed` | `fitN` | `fitNMax` (see §6). `grid.preset` is a label, like `sheet.size.preset`.
+- `grid.autoTurn` (also on an override and a page group's grid): `true`, or absent, turns artwork to match its box (§3, §6 *Effective turn*); `false` never does.
 - `copies.mode`: `auto` | `fill` | `exact` (see §7.3). `copies.n` is used by `exact`.
 - `artwork[].source`: `{ "path", "page"? }` relative to the project file, or `{ "data": base64, "type": MIME }` for a self-contained file (`type` is informative: readers tell the format from the bytes, §5 *Artwork formats*). `page` is 1-based and only for PDF. In a package, a `path` names the archive entry with that name when there is one (the artwork is *embedded*); otherwise it is relative to the package file's folder (the artwork is *linked*).
 - `artwork[].fit`: `cover` (fills the artwork box, crops the image edges) or `contain` (whole image visible, centered, white elsewhere).
-- `artwork[].turn`: `0` (or absent, or `null`), `90`, `180` or `270`: the artwork is turned clockwise by that many degrees before anything else uses it, after its own EXIF orientation or PDF `/Rotate`. Its natural size (§9) is the turned size (90 and 270 swap width and height), so effective dpi (§6) and placement (§9) use it, and it is drawn turned. It does not change the layout: the artwork box stays the size the grid or override gives, and the layout's own quarter turn (§7.1) turns the box with the turned artwork inside it. Use it for a sideways photo, or for landscape art on a portrait card.
+- `artwork[].turn`: `0` (or absent, or `null`), `90`, `180` or `270`: the artwork is turned clockwise by that many degrees before anything else uses it, after its own EXIF orientation or PDF `/Rotate`. Its natural size (§9) is the turned size (90 and 270 swap width and height), so effective dpi (§6) and placement (§9) use it, and it is drawn turned. It does not change the layout: the artwork box stays the size the grid or override gives, and the layout's own quarter turn (§7.1) turns the box with the turned artwork inside it. Use it for a sideways photo, or for landscape art on a portrait card. With `turn` 0 the artwork may still be turned automatically (§6 *Effective turn*).
 - `artwork[].copies`: `null` (or absent), or a number ≥ 0: this artwork's own number of copies, used instead of `copies.mode` for it (§7.3). It applies only to an artwork without an override; an override has `qty`.
 - `artwork[].override`: `null` to use the grid, or an object with all grid fields plus `qty` to size this artwork alone. For `fixed`, `qty` is the number of copies (0 = fill the rest of the sheet); for `fitN`/`fitNMax`, `perSheet` applies and `qty` is ignored.
 - `marks.color`: `#RRGGBB`, or `auto`: each mark black or white, whichever stands out more from what is under it (§9).
@@ -173,7 +176,15 @@ When the artwork is rotated (§7.1), its boxes and its bleeds turn with it: plac
 
 If either trim dimension is ≤ 0, the artwork is skipped with `bleed_exceeds_size`.
 
-**Effective dpi:** with the artwork box in inches `(bw, bh)`, and the artwork's pixel size or natural size turned by its `turn` (§4: swapped for 90 and 270):
+**Effective turn** `t` of an artwork (normative), used wherever the artwork's turn is: effective dpi below, natural size and drawing (§9), `pdf-small` (§9.1):
+
+1. When `artwork.turn` is 90, 180 or 270, `t = artwork.turn`.
+2. Otherwise, when `g.autoTurn` is not `false` and the artwork's shape and its artwork box's shape (unrotated, as above) are one landscape and the other portrait, `t = 90`. The box is *landscape* or *portrait* as in §7.1 (one side exceeds the other by more than 0.001 mm). The artwork's shape comes from its pixel size (raster) or page size (vector) before any turn: *landscape* when its width exceeds its height × 1.001, *portrait* when its height exceeds its width × 1.001, square otherwise. Square artwork or a square box never turns.
+3. Otherwise `t = 0`.
+
+The items of an artwork turned by step 2 carry `autoTurned: true` (§7.5).
+
+**Effective dpi:** with the artwork box in inches `(bw, bh)`, and the artwork's pixel size or natural size turned by its effective turn `t` (swapped for 90 and 270):
 
 - raster artwork of `(pw, ph)` pixels: `cover` → `min(pw/bw, ph/bh)`; `contain` → `max(pw/bw, ph/bh)` (the pixels per inch the image is drawn at, §9 *Placement*);
 - vector artwork with `imageDpi` and natural size `(iw, ih)` in inches: `imageDpi / k`, with `k` as in §9 *Placement* (`cover` → `max(bw/iw, bh/ih)`, `contain` → `min(bw/iw, bh/ih)`);
@@ -230,7 +241,7 @@ When `spacing.center` is true, each sheet's items are shifted together so the bo
 
 ### 7.5 Output
 
-`Layout = { sheets: [ { group?, items: [ { artwork, x, y, w, h, bleed, bleedY?, rotation } ] } ], warnings }` where `w, h` are the trim size as placed on the sheet (already swapped when rotation = 90), `bleed` is the bleed on the left and right edges as placed, and `bleedY` the bleed on the top and bottom as placed. `bleedY` is given only when it differs from `bleed` by more than 0.0005 mm; when absent it equals `bleed`. The artwork box of an item is its trim widened by `bleed` on the left and right and `bleedY` on the top and bottom. The number of sheets is the highest sheet index used + 1 (at least 1). `group` is the index of the sheet's page group (§7.6), given only when the project has page groups.
+`Layout = { sheets: [ { group?, items: [ { artwork, x, y, w, h, bleed, bleedY?, rotation, autoTurned? } ] } ], warnings }` where `w, h` are the trim size as placed on the sheet (already swapped when rotation = 90), `bleed` is the bleed on the left and right edges as placed, and `bleedY` the bleed on the top and bottom as placed. `bleedY` is given only when it differs from `bleed` by more than 0.0005 mm; when absent it equals `bleed`. The artwork box of an item is its trim widened by `bleed` on the left and right and `bleedY` on the top and bottom. `autoTurned` is `true` when the artwork is turned to match its box (§6 *Effective turn*, step 2), and absent otherwise. The number of sheets is the highest sheet index used + 1 (at least 1). `group` is the index of the sheet's page group (§7.6), given only when the project has page groups.
 
 ### 7.6 Page groups
 
@@ -260,7 +271,7 @@ Marks are straight segments on trim lines. All items of one sheet are considered
 
 - One page per sheet, in order; the MediaBox equals the sheet size exactly (W × H after orientation, converted to points: `pt = mm × 72 / 25.4`). The sheet's y axis points down, so a sheet point `(x, y)` in mm is `(x, H − y)` in PDF space, then scaled to points.
 - **No resampling:** JPEG data is embedded byte for byte (CMYK kept); PNG is embedded losslessly; HEIF, which PDF can't hold as is, is decoded and embedded losslessly at its pixel size (Flate, its color profile kept), so the PDF holds exactly the decoded pixels and is larger than the HEIF file; PDF pages are placed as vector form XObjects; SVG is drawn as vector paths where the platform allows, otherwise rasterized as described under *SVG artwork*.
-- **Natural size** of an artwork: its pixel size for raster artwork, upright after its EXIF orientation (for HEIF, its `irot` and `imir` transforms, which platform decoders report as an EXIF orientation); for PDF artwork, the page's CropBox (MediaBox when it has none) after its `/Rotate`; for SVG artwork, as defined under *SVG artwork*; in each case then turned by the artwork's `turn` (§4). Raster artwork is drawn upright as its EXIF orientation says; PDF artwork shows the CropBox region only. An artwork with a `turn` is drawn turned clockwise by it within that natural size, before the placement below.
+- **Natural size** of an artwork: its pixel size for raster artwork, upright after its EXIF orientation (for HEIF, its `irot` and `imir` transforms, which platform decoders report as an EXIF orientation); for PDF artwork, the page's CropBox (MediaBox when it has none) after its `/Rotate`; for SVG artwork, as defined under *SVG artwork*; in each case then turned by the artwork's effective turn (§6). Raster artwork is drawn upright as its EXIF orientation says; PDF artwork shows the CropBox region only. An artwork with an effective turn is drawn turned clockwise by it within that natural size, before the placement below.
 - **Placement** of each item, in item order: let `(bw, bh)` be the item's artwork box before rotation (the placed box with w and h swapped back when rotation = 90) and `(iw, ih)` the natural size. With `cover`, `k = max(bw / iw, bh / ih)`; with `contain`, `k = min(bw / iw, bh / ih)`, and the artwork box is filled white first. The artwork is drawn at `iw·k × ih·k`, centered in the `bw × bh` box. For rotation 90 that box is turned a quarter turn clockwise onto the placed artwork box (the artwork's top edge ends up on the right). Drawing is clipped to the placed artwork box.
 - **Background:** when `sheet.background` is set, the printable area (the sheet inset by `margin`) is filled with it before any artwork is drawn.
 - **Marks** are vector strokes drawn above all artwork, with butt caps, in segment order. With `marks.outline`, all of the sheet's segments are drawn in white at 3× the weight first, then all of them in `marks.color`.
@@ -292,7 +303,7 @@ Marks are straight segments on trim lines. All items of one sheet are considered
 
 The PDF above (`pdf`) is the print output. An implementation MAY also offer the formats below; when it does, they follow these rules. Each takes a resolution `dpi`, a whole number from 72 to 1200 (default 300).
 
-- **`pdf-small`:** the same render, except that raster artwork (JPEG, PNG or HEIF) with more pixels than it needs is scaled down first. For one artwork with pixel size `(pw, ph)` (upright after its EXIF orientation, then turned by its `turn`), each of its items needs the scale `s = max(bw·d / pw, bh·d / ph)`, where `(bw, bh)` is the item's artwork box (§7.5) in the artwork's own orientation (w and h swapped back for rotation 90) and `d = dpi / 25.4` px per mm; the artwork needs the largest `s` over its items. When that is below 1 / 1.1, the image is scaled to `round(pw·s) × round(ph·s)` pixels (upright), encoded as JPEG (as PNG when it has an alpha channel; quality is the implementation's choice), and used instead of the original only when it has fewer bytes (HEIF: always, since the PDF holds it decoded). Vector artwork, PDF and SVG artwork, the background and the marks are unchanged. This is the only case where the no-resampling rule does not hold.
+- **`pdf-small`:** the same render, except that raster artwork (JPEG, PNG or HEIF) with more pixels than it needs is scaled down first. For one artwork with pixel size `(pw, ph)` (upright after its EXIF orientation, then turned by its effective turn, §6), each of its items needs the scale `s = max(bw·d / pw, bh·d / ph)`, where `(bw, bh)` is the item's artwork box (§7.5) in the artwork's own orientation (w and h swapped back for rotation 90) and `d = dpi / 25.4` px per mm; the artwork needs the largest `s` over its items. When that is below 1 / 1.1, the image is scaled to `round(pw·s) × round(ph·s)` pixels (upright), encoded as JPEG (as PNG when it has an alpha channel; quality is the implementation's choice), and used instead of the original only when it has fewer bytes (HEIF: always, since the PDF holds it decoded). Vector artwork, PDF and SVG artwork, the background and the marks are unchanged. This is the only case where the no-resampling rule does not hold.
 - **`png`, `jpeg`, `tiff`:** one image per sheet, drawn from the `pdf` output at `dpi`: `round(W·dpi / 25.4) × round(H·dpi / 25.4)` pixels for a sheet of `W × H` mm (after orientation), sRGB, on white, with `dpi` recorded in the file. One sheet is written to the file as named; with several, sheet *n* goes to the name with `-n` before the extension (`sheets.png` → `sheets-1.png`, `sheets-2.png`, …).
 
 ## 10. CLI
@@ -306,7 +317,7 @@ repeatcrop --project job.repeatcrop.json [options] -o sheet.pdf
   --sheet A4|210x297     --landscape       --margin 10     --gap 4[,4]   --no-center
   --size 85x55 | --per-sheet 8 [--max 85x55]
   --bleed 3 [--bleed-around] [--bleed-proportional]   --no-rotate   --fit cover|contain
-  --turn 0|90|180|270    --copies auto|fill|N
+  --turn 0|90|180|270    --no-auto-turn    --copies auto|fill|N
   --marks outer,inner|none   --mark-style item|edge   --mark-offset 2
   --mark-length 5   --cross-size 6   --mark-weight 0.25   --mark-color '#000'|auto
   --mark-outline          --background '#RRGGBB'|none
@@ -341,13 +352,14 @@ repeatcrop presets import FILE [--replace]
 - `--mark-color` and `--background`: `#RGB` or `#RRGGBB`, stored as `#RRGGBB`; `--mark-color auto` sets `auto`; `--background none` sets `null`.
 - `--project` reads JSON or a package.
 - `--fit` applies to every artwork, and so does `--turn 0|90|180|270` (sets `artwork[].turn`).
+- `--no-auto-turn` sets `grid.autoTurn = false` (otherwise it stays as the project has it, `true` by default).
 - `--size` sets `grid.sizing = fixed` and `grid.w × grid.h`. `--per-sheet N` sets `grid.perSheet = N` and `grid.sizing = fitN`; with `--max WxH`, `fitNMax` with `grid.w × grid.h` = the maximum. `--per-sheet` without `--max` takes `grid.w × grid.h` from the first artwork's natural size: its page size for vector artwork, its pixel size at 300 dpi for raster (`px × 25.4 / 300` mm). `--size` with `--per-sheet` is an error.
 - `--bleed` sets `grid.bleed`, and `grid.bleedModel = around` with `--bleed-around`, else `inside`. `--bleed-proportional` sets `grid.bleedProportional = true` (otherwise it stays as the project has it, `false` by default).
 - `--format` picks the output (§9.1; default `pdf`). `--dpi` sets its resolution (72–1200, default 300); it is ignored for `pdf`.
 
 **Layouts:** `--layout NAME` applies that layout preset (§11) to the starting project (the defaults below, or the `--project` file) before the other options, so options still change single values. Without `--layout` the CLI never uses the default layout: the same command gives the same output on any machine.
 
-**Defaults:** without `--project`, the project starts from these values, then the options apply: A4 portrait, margin 10, gaps 4 × 4, centered; grid `fixed` 85 × 55, `perSheet` 8, bleed 0 `inside`, rotate on; copies `auto`; outer marks on, `item` style, offset 2, length 5; inner marks off, size 6; weight 0.25 pt, `#000000`, no outline; no background; every artwork `cover`, turn 0, with no override and no own copies; `manual` null. With `--project`, the file's values are the start.
+**Defaults:** without `--project`, the project starts from these values, then the options apply: A4 portrait, margin 10, gaps 4 × 4, centered; grid `fixed` 85 × 55, `perSheet` 8, bleed 0 `inside`, rotate on, auto turn on; copies `auto`; outer marks on, `item` style, offset 2, length 5; inner marks off, size 6; weight 0.25 pt, `#000000`, no outline; no background; every artwork `cover`, turn 0, with no override and no own copies; `manual` null. With `--project`, the file's values are the start.
 
 **Artwork:** `ART...` are image or PDF files, given in order, with ids `a1`, `a2`… and the file name as `name`. With `--project`, `ART...` is an error. PDF artwork uses page 1. Each file is inspected (§5) before layout; a file that cannot be read gets `load_failed`.
 
@@ -409,7 +421,7 @@ The [`fixtures/`](fixtures/) folder holds one folder per case:
 An implementation conforms when, for every fixture:
 
 - the number of sheets and items per sheet match, item order included;
-- every item's `artwork`, `rotation` match and `x, y, w, h, bleed, bleedY` match within 0.01 mm (an absent `bleedY` counts as `bleed`);
+- every item's `artwork`, `rotation` and `autoTurned` match (an absent `autoTurned` counts as `false`) and `x, y, w, h, bleed, bleedY` match within 0.01 mm (an absent `bleedY` counts as `bleed`);
 - every sheet's `group` matches (both absent, or equal);
 - warnings match by code and artwork, order ignored;
 - marks match as an unordered set of segments, each compared in either direction within 0.01 mm;

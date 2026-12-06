@@ -2,6 +2,8 @@
 
 A7 artwork (74 × 105) with 3 mm bleed `inside`, A4 with margin 0 and gaps 0, filling the sheet.
 
+`autoTurn` is `false`, so the landscape image is not turned to match the portrait box (§6 *Effective turn*).
+
 - Artwork box 74 × 105; trim 68 × 99.
 - Unrotated count: ⌊210/74⌋ · ⌊297/105⌋ = 2 · 2 = 4. Rotated (105 × 74): ⌊210/105⌋ · ⌊297/74⌋ = 2 · 4 = 8, so rotated.
 - Block 210 × 296; centred: y0 = (297 − 296)/2 = 0.5.
