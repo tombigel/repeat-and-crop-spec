@@ -8,6 +8,7 @@ This repo is the **source of truth** for Repeat & Crop (Mac app + CLI in `tombig
 - Every new fixture gets a README showing how its numbers follow from the spec, so a human can check it by hand. Derive expected values by hand or with a throwaway script; never generate them from one of the implementations (that would make it the source of truth).
 - Run `python3 tools/check.py` (needs `pip install jsonschema` for full validation) before committing.
 - Lengths in mm, mark weight in pt, rounding 0.001 mm, test tolerance 0.01 mm.
+- Acknowledgements: README.md credits any open-source or licensed code, fonts or graphics this repo uses (none so far); each implementation keeps its own Acknowledgements (Mac README + `docs/docs.html#acknowledgements`, web README + `public/third-party-notices.txt`). Update them whenever a dependency or asset is added or changed.
 - Keep the spec precise: normative sections are step-by-step algorithms.
 - Text is US English (color, center, favorite, gray, millimeter, canceled). That includes the API (`favorites`, `presets favorite|unfavorite`); presets files from before 1.0 with `favourites` are still read.
 
